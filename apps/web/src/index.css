@@ -7,6 +7,7 @@
   :focus-visible { outline: 2px solid #2f6f6b; outline-offset: 2px; }
 }
 @layer components {
+  .section-full-bleed { width: 100vw; margin-left: calc(50% - 50vw); }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60; }
   .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
   .btn-ghost { @apply btn border border-ink-300 bg-white text-ink-800 hover:bg-ink-50; }

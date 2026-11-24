@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [path.join(webRoot, 'index.html'), path.join(webRoot, 'src/**/*.{ts,tsx}')],
+  content: [
+    path.join(webRoot, 'index.html'),
+    path.join(webRoot, 'src/**/*.{ts,tsx}'),
+    path.resolve(webRoot, '../../packages/shared/src/**/*.{ts,tsx}'),
+  ],
   theme: {
     extend: {
       colors: {

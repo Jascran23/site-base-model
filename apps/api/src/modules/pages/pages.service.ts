@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { HttpError } from '../../lib/errors.js';
 import { pageDraftSchema, sectionRegistry, type PageDraft } from '@cms/shared/section-registry';
+import type { FieldDescriptor } from '@cms/shared';
 
 const RESERVED_SLUGS = new Set(['admin', 'api', 'uploads', 'sitemap.xml', 'robots.txt', 'sitemapxml', 'robotstxt']);
 const previewPayloadSchema = z.object({ pageId: z.number().int().positive(), versionId: z.number().int().positive(), exp: z.number().int().positive() }).strict();
@@ -17,11 +18,34 @@ export function normalizeSlug(value: string) {
   return slug;
 }
 
-function deterministicUuid(seed: string) {
+export function deterministicUuid(seed: string) {
   const hex = createHash('sha256').update(seed).digest('hex').slice(0, 32).split('');
   hex[12] = '5'; hex[16] = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
   const value = hex.join('');
   return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20)}`;
+}
+
+/** Rich text is rendered as text by the current section components. Strip markup and active content consistently on writes. */
+export function sanitizeRichText(value: string): string {
+  return value.replace(/<!--[\s\S]*?-->/g, '').replace(/<\s*(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<[^>]*>/g, '').replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+}
+
+export function normalizePageRichText(content: PageDraft): PageDraft {
+  const result = structuredClone(content);
+  for (const section of result.sections) {
+    const definition = sectionRegistry[section.type];
+    const sanitizeFields = (target: Record<string, unknown>, fields: FieldDescriptor[]) => {
+      for (const field of fields) {
+        if (field.type === 'textarea' && typeof target[field.name] === 'string') target[field.name] = sanitizeRichText(target[field.name] as string);
+        if (field.type === 'list' && Array.isArray(target[field.name])) {
+          for (const item of target[field.name] as Record<string, unknown>[]) sanitizeFields(item, field.fields);
+        }
+      }
+    };
+    if (definition) sanitizeFields(section.props, definition.fields);
+  }
+  return result;
 }
 
 function normalizeLegacyContent(value: unknown) {
@@ -106,7 +130,7 @@ export function extractMediaIds(content: PageDraft): number[] {
     }
     if (!value || typeof value !== 'object') return;
     for (const [key, item] of Object.entries(value)) {
-      if (/^(?:media|image)_?id$/i.test(key) || (key.toLowerCase() === 'image' && typeof item !== 'object')) {
+      if (/^(?:media|image)_?id$/i.test(key) || key.toLowerCase().endsWith('imageid') || (key.toLowerCase() === 'image' && typeof item !== 'object')) {
         const id = numericMediaId(item);
         if (id) ids.add(id);
       }

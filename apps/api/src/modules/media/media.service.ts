@@ -1,15 +1,19 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import type { Pool, PoolConnection } from 'mysql2/promise';
+import { fileTypeFromBuffer } from 'file-type';
+import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { env } from '../../config/env.js';
 import { HttpError } from '../../lib/errors.js';
+import { pool } from '../../db/pool.js';
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 export const supportedImageTypes = IMAGE_TYPES;
 
 export interface ProcessedImage { storedName: string; thumbName: string; width: number; height: number; sizeBytes: number }
+export interface ValidatedImage { sha256: string; mimeType: string }
+export interface StoredMedia extends ProcessedImage { id: number; originalName: string; sha256: string; reused: boolean }
 
 async function removeWithRetry(filePath: string) {
   for (let attempt = 0; ; attempt++) {
@@ -42,6 +46,70 @@ export async function processImage(buffer: Buffer): Promise<ProcessedImage> {
     await Promise.allSettled([removeWithRetry(mainPath), removeWithRetry(thumbPath)]);
     if (error instanceof HttpError) throw error;
     throw new HttpError(400, 'Não foi possível processar esta imagem. Envie um arquivo de imagem válido.', 'INVALID_IMAGE');
+  }
+}
+
+export async function validateImageBuffer(buffer: Buffer): Promise<ValidatedImage> {
+  if (buffer.length > env.MAX_UPLOAD_MB * 1024 * 1024) throw new HttpError(413, `A imagem excede o limite de ${env.MAX_UPLOAD_MB} MB.`, 'UPLOAD_TOO_LARGE');
+  const detected = await fileTypeFromBuffer(buffer);
+  if (!detected || !IMAGE_TYPES.has(detected.mime)) throw new HttpError(400, 'Formato de imagem inválido. Use JPEG, PNG, WebP ou GIF.', 'INVALID_IMAGE');
+  try {
+    const metadata = await sharp(buffer, { limitInputPixels: 40_000_000, animated: true }).metadata();
+    if (!metadata.width || !metadata.height) throw new Error('Imagem sem dimensões válidas.');
+  } catch {
+    throw new HttpError(400, 'Não foi possível processar esta imagem. Envie um arquivo de imagem válido.', 'INVALID_IMAGE');
+  }
+  return { sha256: createHash('sha256').update(buffer).digest('hex'), mimeType: detected.mime };
+}
+
+export function sanitizeOriginalName(name: string) {
+  return name.replace(/[\\/\0-\x1f]/g, '').slice(0, 255) || 'imagem';
+}
+
+export async function saveMediaBuffer(input: {
+  buffer: Buffer;
+  originalName: string;
+  uploadedBy: number;
+  altText?: string | null;
+  categoryId?: number | null;
+  executor?: Pool | PoolConnection;
+}): Promise<StoredMedia> {
+  const executor = input.executor ?? pool;
+  const validated = await validateImageBuffer(input.buffer);
+  const [matches] = await executor.query<RowDataPacket[]>(
+    'SELECT id,original_name,stored_name,thumb_name,width,height,size_bytes,sha256 FROM media WHERE sha256=? ORDER BY id LIMIT 1',
+    [validated.sha256],
+  );
+  if (matches[0]) return {
+    id: Number(matches[0].id), originalName: String(matches[0].original_name),
+    storedName: String(matches[0].stored_name), thumbName: String(matches[0].thumb_name),
+    width: Number(matches[0].width), height: Number(matches[0].height), sizeBytes: Number(matches[0].size_bytes),
+    sha256: validated.sha256, reused: true,
+  };
+
+  const output = await processImage(input.buffer);
+  const originalName = sanitizeOriginalName(input.originalName);
+  try {
+    const [result] = await executor.query<ResultSetHeader>(
+      'INSERT INTO media (category_id,original_name,stored_name,mime_type,size_bytes,width,height,alt_text,thumb_name,uploaded_by,sha256) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      [input.categoryId ?? null, originalName, output.storedName, 'image/webp', output.sizeBytes, output.width, output.height, input.altText || null, output.thumbName, input.uploadedBy, validated.sha256],
+    );
+    return { id: result.insertId, originalName, ...output, sha256: validated.sha256, reused: false };
+  } catch (error) {
+    await removeImageFiles(output.storedName, output.thumbName);
+    if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
+      const [duplicates] = await executor.query<RowDataPacket[]>(
+        'SELECT id,original_name,stored_name,thumb_name,width,height,size_bytes,sha256 FROM media WHERE sha256=? ORDER BY id LIMIT 1',
+        [validated.sha256],
+      );
+      if (duplicates[0]) return {
+        id: Number(duplicates[0].id), originalName: String(duplicates[0].original_name),
+        storedName: String(duplicates[0].stored_name), thumbName: String(duplicates[0].thumb_name),
+        width: Number(duplicates[0].width), height: Number(duplicates[0].height), sizeBytes: Number(duplicates[0].size_bytes),
+        sha256: validated.sha256, reused: true,
+      };
+    }
+    throw error;
   }
 }
 

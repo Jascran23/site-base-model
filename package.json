@@ -9,6 +9,7 @@
     "build": "npm run build -w apps/api && npm run build -w apps/web",
     "setup": "npm run migrate -w apps/api && npm run seed -w apps/api && npm run install:master -w apps/api",
     "migrate": "npm run migrate -w apps/api",
-    "seed": "npm run seed -w apps/api"
+    "seed": "npm run seed -w apps/api",
+    "import:site": "npm run build -w apps/api && node apps/api/dist/scripts/import-site.js"
   }
 }

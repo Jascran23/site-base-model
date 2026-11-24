@@ -17,6 +17,7 @@ Projeto-base reutilizável: **uma instalação independente por cliente** (site,
 | 8 | Site público dinâmico | ✅ SSR implementado; Lighthouse pulado por decisão do usuário |
 | 9 | SEO, formulários, configurações | ✅ implementada; typechecks, build e aceitação manual passaram |
 | 10 | Segurança final, testes, hospedagem | ⏳ |
+| Importação local de site | ✅ implementada; consulte `docs/IMPORTAR-SITE.md` |
 
 ## Estrutura
 ```
@@ -38,6 +39,10 @@ docs/INSTALACAO.md
 ```
 
 Etapa 6: registry extensível com schemas Zod, editor com autosave concorrente e modelos por segmento. As seções implementadas como referência são hero, sobre, serviços e contato; as demais do roadmap aguardam validação do padrão.
+
+Para criar uma nova seção custom, siga [docs/CRIAR-SECAO.md](docs/CRIAR-SECAO.md). `defineSection()` gera schema, defaults e descritores de campos a partir de `slots`.
+
+Para importar páginas e imagens de um front pronto, use `npm run import:site -- --dir site-import/<nome> --dry-run`; a pasta `site-import/` pode ser versionada e suas seções custom devem estar em `packages/shared/src/sections/custom/`. Veja [docs/IMPORTAR-SITE.md](docs/IMPORTAR-SITE.md).
 
 Etapa 7: tema em rascunho/publicado, CSS vars compartilhadas, controles de cores, tipografia, botões, bordas, sombras e espaçamento, preview ao vivo, contraste e logotipo/favicon via biblioteca. O master configura os grupos que cada cliente pode editar.
 

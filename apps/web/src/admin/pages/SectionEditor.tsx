@@ -21,11 +21,20 @@ function cloneSection(section: SectionInstance): SectionInstance {
   for (const field of getSectionDefinition(section.type)?.fields ?? []) if (field.type === 'list' && Array.isArray(copy.props[field.name])) copy.props[field.name] = (copy.props[field.name] as Record<string, unknown>[]).map((item) => ({ ...item, id: crypto.randomUUID() }));
   return copy;
 }
+function collectImageIds(value: unknown, result = new Set<number>()) {
+  if (Array.isArray(value)) { for (const item of value) collectImageIds(item, result); return result; }
+  if (!value || typeof value !== 'object') return result;
+  for (const [key, item] of Object.entries(value)) {
+    if ((/^(?:media|image)_?id$/i.test(key) || key.toLowerCase().endsWith('imageid')) && typeof item === 'number' && Number.isSafeInteger(item) && item > 0) result.add(item);
+    collectImageIds(item, result);
+  }
+  return result;
+}
 function SortableRow({ section, selected, canStructure, canHide, onSelect, onRemove, onDuplicate, onToggle }: { section: SectionInstance; selected: boolean; canStructure: boolean; canHide: boolean; onSelect: () => void; onRemove: () => void; onDuplicate: () => void; onToggle: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const style = { transform: CSS.Transform.toString(transform), transition };
   const visible = section.visible ?? !section.hidden;
-  return <div ref={setNodeRef} style={style} className={`flex items-center gap-1 rounded-md border p-2 ${selected ? 'border-brand-600 bg-brand-soft' : 'border-ink-100'}`}>{canStructure&&<button className="cursor-grab p-1" {...attributes} {...listeners} aria-label="Reordenar"><GripVertical size={16}/></button>}<button className="min-w-0 flex-1 truncate text-left text-sm" onClick={onSelect}>{getSectionDefinition(section.type)?.label}</button>{(canStructure||canHide)&&<button className="p-1" title={visible ? 'Ocultar' : 'Mostrar'} onClick={onToggle}>{visible ? <Eye size={15}/> : <EyeOff size={15}/>}</button>}{canStructure&&<><button className="p-1" title="Duplicar" onClick={onDuplicate}><Copy size={15}/></button><button className="p-1 text-red-700" title="Remover" onClick={onRemove}><Trash2 size={15}/></button></>}</div>;
+  return <div ref={setNodeRef} style={style} className={`flex items-center gap-1 rounded-md border p-2 ${selected ? 'border-brand-600 bg-brand-soft' : 'border-ink-100'}`}>{canStructure&&<button type="button" className="cursor-grab p-1" {...attributes} {...listeners} aria-label="Reordenar"><GripVertical size={16}/></button>}<button type="button" className="min-w-0 flex-1 truncate text-left text-sm" onClick={onSelect}>{getSectionDefinition(section.type)?.label}</button>{(canStructure||canHide)&&<button type="button" className="p-1" title={visible ? 'Ocultar' : 'Mostrar'} onClick={onToggle}>{visible ? <Eye size={15}/> : <EyeOff size={15}/>}</button>}{canStructure&&<><button type="button" className="p-1" title="Duplicar" onClick={onDuplicate}><Copy size={15}/></button><button type="button" className="p-1 text-red-700" title="Remover" onClick={onRemove}><Trash2 size={15}/></button></>}</div>;
 }
 
 export function SectionEditor({ initial, versionId, pageId, canStructure }: { initial: PageDraft; versionId: number; pageId: number; canStructure: boolean }) {
@@ -38,6 +47,7 @@ export function SectionEditor({ initial, versionId, pageId, canStructure }: { in
   const [status, setStatus] = useState('Salvo');
   const [preview, setPreview] = useState(false);
   const baseId = useRef(versionId); const timer = useRef<number>(); const busy = useRef(false); const dirty = useRef(false); const current = useRef(content); const saveRef = useRef<()=>void>();
+  const loadingMedia = useRef(new Set<number>());
   current.current=content;
   useEffect(() => { setContent(initial); baseId.current = versionId; }, [initial, versionId]);
   useEffect(() => {
@@ -54,6 +64,17 @@ export function SectionEditor({ initial, versionId, pageId, canStructure }: { in
     timer.current = window.setTimeout(save, 650);
     return () => window.clearTimeout(timer.current);
   }, [content, pageId]);
+  const canLoadMedia = can('media.select') || can('media.view');
+  useEffect(() => {
+    if (!canLoadMedia) return;
+    for (const mediaId of collectImageIds(content)) {
+      if (media[mediaId] || loadingMedia.current.has(mediaId)) continue;
+      loadingMedia.current.add(mediaId);
+      void api<{ item: MediaItem }>(`/media/${mediaId}`).then(({ item }) => {
+        setMedia((previous) => ({ ...previous, [mediaId]: `/uploads/${item.stored_name}` }));
+      }).catch(() => loadingMedia.current.delete(mediaId));
+    }
+  }, [content, media, canLoadMedia]);
   const selectedSection = content.sections.find((x)=>x.id===selected);
   function update(sectionId: string, key: string, value: unknown) { dirty.current=true; setContent((old)=>({...old,sections:old.sections.map((s)=>s.id===sectionId?{...s,props:{...s.props,[key]:value}}:s)})); }
   function field(section: SectionInstance, descriptor: FieldDescriptor) {

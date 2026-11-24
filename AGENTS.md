@@ -19,6 +19,7 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - `npm run dev:api` / `npm run dev:web`
 - `npm run typecheck -w apps/api` e `-w apps/web`
 - `npm run build`
+- Importar conteúdo local: `npm run import:site -- --dir site-import/<nome> [--dry-run] [--publish]` (consulte `docs/IMPORTAR-SITE.md`).
 
 ## Regras de segurança (inegociáveis)
 - Toda rota que lê dado privado ou altera algo usa `requireAuth` + `requirePermission(...)` **no back-end**. Esconder botão no front não conta.
@@ -38,7 +39,8 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - Mudança de schema = nova migration `NNN_nome.sql` em `apps/api/src/db/migrations`. **Nunca edite migrations já aplicadas.**
 - Respostas de erro em português, sem vazar detalhes internos em produção.
 - Evite dependências externas em runtime (CDNs, fontes remotas).
-- Seções custom ficam em `packages/shared/src/sections/custom/`. Cada arquivo `.tsx` exporta `type`, `label`, `schemaVersion`, `propsSchema`, `defaultProps`, `fields`, `clientCanHide` e `PublicSection`. O registry descobre esses arquivos com `import.meta.glob`; não use `fs` para enumerar ou ler a pasta.
+- Seções custom ficam em `packages/shared/src/sections/custom/`. Prefira `defineSection()` para gerar `propsSchema`, `defaultProps`, `fields` e `PublicSection` a partir de `slots`; exporte também `type`, `label`, `schemaVersion` e `clientCanHide`. Consulte `docs/CRIAR-SECAO.md`. O registry descobre os módulos com `import.meta.glob`; não use `fs` para enumerar ou ler a pasta.
+- Conteúdo de sites para importação local pode ficar versionado em `site-import/<nome>/`; assets de imagem são referenciados como `asset:arquivo` nos slots de imagem. O CLI valida com o registry e grava via serviços de mídia e páginas.
 - Listas descrevem `itemSchema`, `min`, `max`, `clientCanAdd`, `clientCanRemove` e `clientCanReorder`. Cada seção e item tem ID estável; IDs antigos são normalizados na leitura.
 - Clientes não alteram a estrutura das seções. `items.manage` controla mudanças estruturais das listas, sempre respeitando as flags da lista. `editableByClient` é validado no back-end.
 

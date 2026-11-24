@@ -1,63 +1,49 @@
-import { BriefcaseBusiness, Heart, ShieldCheck, Sparkles, Star } from 'lucide-react';
-import { z } from 'zod';
-import type { FieldDescriptor, SectionInstance } from '../types.js';
+import { BriefcaseBusiness, Heart, ShieldCheck, Sparkles, Star, type LucideIcon } from 'lucide-react';
+import { defineSection, type SectionMediaProps, type SectionSlots, type SlotValues } from '../define-section.js';
+import { SectionImage } from '../section-image.js';
 
 const iconNames = ['briefcase', 'heart', 'shield', 'sparkles', 'star'] as const;
-const itemSchema = z.object({
-  id: z.string().uuid(),
-  icon: z.enum(iconNames),
-  imageId: z.number().int().positive().nullable(),
-  title: z.string().trim().min(1).max(100),
-  description: z.string().max(320),
-}).strict();
-
-export const type = 'services';
-export const label = 'Serviços';
-export const schemaVersion = 2;
-export const propsSchema = z.object({
-  eyebrow: z.string().max(60),
-  title: z.string().trim().min(1).max(150),
-  subtitle: z.string().max(600),
-  items: z.array(itemSchema).min(1).max(12),
-  backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-}).strict();
-export const defaultProps = {
-  eyebrow: 'O que fazemos', title: 'Serviços', subtitle: 'Soluções pensadas para você.',
-  items: [{ id: 'f7675542-bfee-4bac-8cf8-8d27ea540cf5', icon: 'briefcase', imageId: null, title: 'Serviço principal', description: 'Descreva este serviço de forma clara e objetiva.' }],
-  backgroundColor: '#f4f6fa',
-};
-export const fields: FieldDescriptor[] = [
-  { type: 'text', name: 'eyebrow', label: 'Texto de apoio', maxLength: 60, editableByClient: true },
-  { type: 'text', name: 'title', label: 'Título', maxLength: 150, editableByClient: true },
-  { type: 'textarea', name: 'subtitle', label: 'Subtítulo', maxLength: 600, editableByClient: true },
-  {
-    type: 'list', name: 'items', label: 'Serviços', itemLabel: 'Serviço', min: 1, max: 12,
-    minItems: 1, maxItems: 12, clientCanAdd: true, clientCanRemove: true, clientCanReorder: true,
-    itemSchema, defaultItem: { id: '', icon: 'briefcase', imageId: null, title: 'Novo serviço', description: '' }, editableByClient: true,
-    fields: [
-      { type: 'text', name: 'icon', label: 'Ícone (briefcase, heart, shield, sparkles ou star)', editableByClient: true },
-      { type: 'image', name: 'imageId', label: 'Imagem do serviço', editableByClient: true },
-      { type: 'text', name: 'title', label: 'Nome', maxLength: 100, editableByClient: true },
-      { type: 'textarea', name: 'description', label: 'Descrição', maxLength: 320, editableByClient: true },
-    ],
+const serviceSlots = {
+  eyebrow: { type: 'text', label: 'Texto de apoio', default: 'O que fazemos', editableByClient: true, maxLength: 60 },
+  title: { type: 'text', label: 'Título', default: 'Serviços', editableByClient: true, minLength: 1, maxLength: 150, trim: true },
+  subtitle: { type: 'richText', label: 'Subtítulo', default: 'Soluções pensadas para você.', editableByClient: true, maxLength: 600 },
+  items: {
+    type: 'list', label: 'Serviços', itemLabel: 'Serviço', default: [{ id: 'f7675542-bfee-4bac-8cf8-8d27ea540cf5' }],
+    min: 1, max: 12, clientCanAdd: true, clientCanRemove: true, clientCanReorder: true,
+    editableByClient: true,
+    item: {
+      icon: { type: 'select', label: 'Ícone', default: 'briefcase', options: iconNames, editableByClient: true, help: 'Escolha: briefcase, heart, shield, sparkles ou star.' },
+      imageId: { type: 'image', label: 'Imagem do serviço', default: null, editableByClient: true },
+      title: { type: 'text', label: 'Nome', default: 'Serviço principal', editableByClient: true, minLength: 1, maxLength: 100, trim: true },
+      description: { type: 'richText', label: 'Descrição', default: 'Descreva este serviço de forma clara e objetiva.', editableByClient: true, maxLength: 320 },
+    },
   },
-  { type: 'color', name: 'backgroundColor', label: 'Cor de fundo', editableByClient: false },
-];
-export const clientCanHide = true;
+  backgroundColor: { type: 'color', label: 'Cor de fundo', default: '#f4f6fa', editableByClient: false },
+} as const satisfies SectionSlots;
 
-const iconComponents = { briefcase: BriefcaseBusiness, heart: Heart, shield: ShieldCheck, sparkles: Sparkles, star: Star };
-export function PublicSection({ section, mediaUrls = {} }: { section: SectionInstance; mediaUrls?: Record<number, string> }) {
-  if (section.visible === false || section.hidden) return null;
-  const props = section.props as z.infer<typeof propsSchema>;
-  return <section className="px-6 py-12 md:px-12" style={{ backgroundColor: props.backgroundColor, color: 'var(--color-text)' }}>
+type ServicesValues = SlotValues<typeof serviceSlots>;
+type ServicesProps = ServicesValues & SectionMediaProps;
+type ServiceIcon = ServicesValues['items'][number]['icon'];
+
+const iconComponents: Record<ServiceIcon, LucideIcon> = {
+  briefcase: BriefcaseBusiness,
+  heart: Heart,
+  shield: ShieldCheck,
+  sparkles: Sparkles,
+  star: Star,
+};
+
+function ServicesFront({ eyebrow, title, subtitle, items, backgroundColor, mediaUrls, mediaMeta }: ServicesProps) {
+  return <section className="px-6 py-12 md:px-12" style={{ backgroundColor, color: 'var(--color-text)' }}>
     <div className="mx-auto max-w-6xl">
-      <p className="text-sm uppercase tracking-widest" style={{ color: 'var(--color-secondary)' }}>{props.eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-bold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-primary)' }}>{props.title}</h2>
-      <p className="mt-3 max-w-3xl">{props.subtitle}</p>
-      <div className="mt-6 grid gap-4 md:grid-cols-3">{props.items.map((item) => {
+      <p className="text-sm uppercase tracking-widest" style={{ color: 'var(--color-secondary)' }}>{eyebrow}</p>
+      <h2 className="mt-2 text-3xl font-bold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-primary)' }}>{title}</h2>
+      <p className="mt-3 max-w-3xl">{subtitle}</p>
+      <div className="mt-6 grid gap-4 md:grid-cols-3">{items.map((item) => {
         const Icon = iconComponents[item.icon];
+        const imageUrl = item.imageId ? mediaUrls?.[item.imageId] : undefined;
         return <article key={item.id} className="rounded-xl p-5" style={{ backgroundColor: 'var(--color-surface)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-sm)' }}>
-          {item.imageId && mediaUrls[item.imageId] ? <img src={mediaUrls[item.imageId]} alt="" className="mb-3 max-h-36 w-full rounded-lg object-cover" loading="lazy" /> : <Icon aria-hidden="true" size={24} style={{ color: 'var(--color-secondary)' }} />}
+          {imageUrl ? <SectionImage mediaId={item.imageId} mediaUrls={mediaUrls} mediaMeta={mediaMeta} alt="" className="mb-3 max-h-36 w-full rounded-lg object-cover" sizes="(max-width: 768px) 100vw, 33vw" /> : <Icon aria-hidden="true" size={24} style={{ color: 'var(--color-secondary)' }} />}
           <h3 className="mt-3 font-semibold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-primary)' }}>{item.title}</h3>
           <p className="mt-2">{item.description}</p>
         </article>;
@@ -65,3 +51,14 @@ export function PublicSection({ section, mediaUrls = {} }: { section: SectionIns
     </div>
   </section>;
 }
+
+const definition = defineSection({
+  type: 'services',
+  label: 'Serviços',
+  schemaVersion: 2,
+  slots: serviceSlots,
+  Component: ServicesFront,
+  clientCanHide: true,
+});
+
+export const { type, label, schemaVersion, propsSchema, defaultProps, fields, clientCanHide, PublicSection } = definition;

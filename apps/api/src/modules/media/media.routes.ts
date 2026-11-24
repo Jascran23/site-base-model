@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { fileTypeFromBuffer } from 'file-type';
 import { z } from 'zod';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import type { Request, RequestHandler } from 'express';
@@ -9,7 +8,7 @@ import { asyncHandler, HttpError } from '../../lib/errors.js';
 import { audit } from '../../lib/audit.js';
 import { can, requireAuth, requirePermission } from '../../middleware/auth.js';
 import { env } from '../../config/env.js';
-import { processImage, removeImageFiles, supportedImageTypes } from './media.service.js';
+import { processImage, removeImageFiles, saveMediaBuffer, sanitizeOriginalName, validateImageBuffer } from './media.service.js';
 
 export const mediaRouter = Router();
 mediaRouter.use(requireAuth);
@@ -37,9 +36,7 @@ function requireAnyPermission(...keys: string[]) {
 
 async function parseImage(req: import('express').Request) {
   if (!req.file) throw new HttpError(400, 'Selecione uma imagem para enviar.', 'INVALID_UPLOAD');
-  const detected = await fileTypeFromBuffer(req.file.buffer);
-  if (!detected || !supportedImageTypes.has(detected.mime)) throw new HttpError(400, 'Formato de imagem inválido. Use JPEG, PNG, WebP ou GIF.', 'INVALID_IMAGE');
-  return detected;
+  return validateImageBuffer(req.file.buffer);
 }
 
 mediaRouter.get('/categories', requireAnyPermission('media.view', 'media.select'), asyncHandler(async (_req, res) => {
@@ -95,18 +92,15 @@ mediaRouter.post('/', requirePermission('media.upload'), receiveImage, asyncHand
     const [categories] = await pool.query<RowDataPacket[]>('SELECT id FROM media_categories WHERE id = ?', [categoryId]);
     if (!categories.length) throw new HttpError(400, 'Categoria inválida.');
   }
-  const output = await processImage(req.file!.buffer);
-  try {
-    const originalName = req.file!.originalname.replace(/[\\/\0-\x1f]/g, '').slice(0, 255) || 'imagem';
-    const [result] = await pool.query<ResultSetHeader>(
-      'INSERT INTO media (category_id, original_name, stored_name, mime_type, size_bytes, width, height, alt_text, thumb_name, uploaded_by) VALUES (?,?,?,?,?,?,?,?,?,?)',
-      [categoryId, originalName, output.storedName, 'image/webp', output.sizeBytes, output.width, output.height, fields.alt_text || null, output.thumbName, req.auth!.user.id]);
-    await audit(req, 'media.upload', 'media', result.insertId, { original_name: originalName, size_bytes: output.sizeBytes });
-    res.status(201).json({ id: result.insertId, ...output, original_name: originalName, mime_type: 'image/webp', alt_text: fields.alt_text || null,
-      url: `/uploads/${output.storedName}`, thumbnail_url: `/uploads/${output.thumbName}` });
-  } catch (error) { await removeImageFiles(output.storedName, output.thumbName); throw error; }
+  const stored = await saveMediaBuffer({ buffer: req.file!.buffer, originalName: req.file!.originalname,
+    uploadedBy: req.auth!.user.id, altText: fields.alt_text || null, categoryId });
+  await audit(req, stored.reused ? 'media.upload.reuse' : 'media.upload', 'media', stored.id,
+    { original_name: sanitizeOriginalName(req.file!.originalname), size_bytes: stored.sizeBytes, sha256: stored.sha256 });
+  res.status(stored.reused ? 200 : 201).json({ id: stored.id, stored_name: stored.storedName, thumb_name: stored.thumbName,
+    width: stored.width, height: stored.height, size_bytes: stored.sizeBytes, original_name: stored.originalName,
+    mime_type: 'image/webp', alt_text: fields.alt_text || null, reused: stored.reused,
+    url: `/uploads/${stored.storedName}`, thumbnail_url: `/uploads/${stored.thumbName}` });
 }));
-
 mediaRouter.get('/:id/usages', requirePermission('media.view'), asyncHandler(async (req, res) => {
   const id = idSchema.parse(req.params.id);
   const [media] = await pool.query<RowDataPacket[]>('SELECT id FROM media WHERE id=?', [id]);
@@ -143,14 +137,16 @@ mediaRouter.patch('/:id', requirePermission('media.upload'), asyncHandler(async 
 }));
 
 mediaRouter.post('/:id/replace', requirePermission('media.upload'), receiveImage, asyncHandler(async (req, res) => {
-  const id = idSchema.parse(req.params.id); await parseImage(req);
+  const id = idSchema.parse(req.params.id); const validated = await parseImage(req);
   const [rows] = await pool.query<RowDataPacket[]>('SELECT stored_name, thumb_name FROM media WHERE id=?', [id]);
   if (!rows[0]) throw new HttpError(404, 'Imagem não encontrada.');
+  const [duplicates] = await pool.query<RowDataPacket[]>('SELECT id FROM media WHERE sha256=? AND id<>? LIMIT 1', [validated.sha256, id]);
+  if (duplicates.length) throw new HttpError(409, 'Este arquivo já existe na biblioteca. Selecione a imagem existente.', 'DUPLICATE_MEDIA');
   const output = await processImage(req.file!.buffer);
   const originalName = req.file!.originalname.replace(/[\\/\0-\x1f]/g, '').slice(0, 255) || 'imagem';
   try {
-    const [result] = await pool.query<ResultSetHeader>('UPDATE media SET original_name=?, stored_name=?, mime_type=?, size_bytes=?, width=?, height=?, thumb_name=? WHERE id=?',
-      [originalName, output.storedName, 'image/webp', output.sizeBytes, output.width, output.height, output.thumbName, id]);
+    const [result] = await pool.query<ResultSetHeader>('UPDATE media SET original_name=?, stored_name=?, mime_type=?, size_bytes=?, width=?, height=?, thumb_name=?, sha256=? WHERE id=?',
+      [originalName, output.storedName, 'image/webp', output.sizeBytes, output.width, output.height, output.thumbName, validated.sha256, id]);
     if (!result.affectedRows) throw new HttpError(404, 'Imagem não encontrada.');
   } catch (error) { await removeImageFiles(output.storedName, output.thumbName); throw error; }
   await audit(req, 'media.replace', 'media', id, { original_name: originalName });

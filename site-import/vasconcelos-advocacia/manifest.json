@@ -1,0 +1,202 @@
+{
+  "pages": [
+    {
+      "title": "Vasconcelos | Advocacia",
+      "slug": "inicio",
+      "isHome": true,
+      "publish": true,
+      "seo": {
+        "title": "Vasconcelos | Advocacia e Consultoria Jurídica",
+        "description": "Atuação jurídica estratégica, comunicação clara e atendimento próximo para pessoas e empresas."
+      },
+      "sections": [
+        {
+          "type": "vasc-header",
+          "visible": true,
+          "props": {
+            "brand": "VASCONCELOS",
+            "descriptor": "ADVOCACIA",
+            "links": [
+              { "label": "Início", "href": "#inicio" },
+              { "label": "Sobre", "href": "#sobre" },
+              { "label": "Áreas de atuação", "href": "#atuacao" },
+              { "label": "Diferenciais", "href": "#diferenciais" },
+              { "label": "Conteúdos", "href": "#conteudos" },
+              { "label": "Contato", "href": "#contato" }
+            ],
+            "callToAction": { "label": "Agendar atendimento", "url": "#contato" }
+          }
+        },
+        {
+          "type": "vasc-hero",
+          "visible": true,
+          "props": {
+            "eyebrow": "Advocacia estratégica · atendimento próximo",
+            "titleLead": "Segurança jurídica para",
+            "titleAccent": "decisões que transformam.",
+            "subtitle": "Atuação estratégica e atendimento personalizado para proteger seus direitos e orientar suas decisões.",
+            "portraitImageId": "asset:hero-foto-advogado-substituir.png",
+            "portraitAlt": "Placeholder gráfico; substituir pela fotografia profissional autorizada do Dr. Gabriel Vasconcelos",
+            "lawyerName": "Dr. Gabriel Vasconcelos",
+            "lawyerRole": "Advogado e Consultor Jurídico",
+            "primaryButton": { "label": "Conheça nossa atuação", "url": "#atuacao" },
+            "secondaryButton": { "label": "Entre em contato", "url": "#contato" }
+          }
+        },
+        {
+          "type": "vasc-about",
+          "visible": true,
+          "props": {
+            "eyebrow": "Sobre o escritório",
+            "title": "Conhecimento jurídico.",
+            "accentTitle": "Visão estratégica. Compromisso com você.",
+            "body": "O Dr. Gabriel Vasconcelos é advogado e consultor jurídico. Seu trabalho combina análise criteriosa, comunicação clara e atenção às particularidades de cada pessoa e negócio.\n\nCada demanda é conduzida com responsabilidade, ética e proximidade, desde a primeira conversa até o acompanhamento dos próximos passos.",
+            "imageId": "asset:sobre-ambiente-escritorio-substituir.png",
+            "imageAlt": "Placeholder gráfico de ambiente corporativo; substituir por fotografia autorizada do escritório",
+            "signature": "Gabriel Vasconcelos",
+            "role": "Advogado e Consultor Jurídico",
+            "principles": [
+              { "title": "Clareza estratégica", "description": "Orientações objetivas para compreender cenários e possibilidades." },
+              { "title": "Relação transparente", "description": "Comunicação acessível em cada etapa do atendimento." },
+              { "title": "Atendimento próximo", "description": "Escuta atenta às necessidades e ao contexto de cada cliente." }
+            ]
+          }
+        },
+        {
+          "type": "vasc-areas",
+          "visible": true,
+          "props": {
+            "eyebrow": "Áreas de atuação",
+            "title": "Atuação jurídica com visão de conjunto",
+            "subtitle": "Orientação responsável para pessoas e empresas em diferentes momentos e desafios.",
+            "items": [
+              { "icon": "scale", "title": "Direito Civil", "description": "Orientação em contratos, responsabilidades, relações de consumo e questões patrimoniais.", "href": "#contato" },
+              { "icon": "briefcase", "title": "Direito Empresarial", "description": "Apoio jurídico para decisões, contratos e relações que fazem parte da atividade empresarial.", "href": "#contato" },
+              { "icon": "users", "title": "Direito do Trabalho", "description": "Atuação consultiva e contenciosa em relações individuais e empresariais de trabalho.", "href": "#contato" },
+              { "icon": "landmark", "title": "Família e Sucessões", "description": "Acompanhamento cuidadoso em questões familiares, patrimoniais e sucessórias.", "href": "#contato" },
+              { "icon": "building", "title": "Direito Imobiliário", "description": "Análise jurídica de contratos, negociações e relações ligadas a imóveis.", "href": "#contato" },
+              { "icon": "clipboard", "title": "Consultoria Jurídica", "description": "Orientação preventiva para avaliar riscos e apoiar decisões com mais clareza.", "href": "#contato" }
+            ],
+            "moreLabel": "Converse sobre seu caso"
+          }
+        },
+        {
+          "type": "vasc-differentials",
+          "visible": true,
+          "props": {
+            "eyebrow": "Nosso compromisso",
+            "title": "Uma relação jurídica baseada em confiança",
+            "subtitle": "Cada etapa é conduzida com critério, transparência e atenção ao que realmente importa para você.",
+            "items": [
+              { "icon": "users", "title": "Atendimento personalizado", "description": "Escuta e orientação alinhadas ao contexto de cada cliente." },
+              { "icon": "search", "title": "Análise criteriosa", "description": "Avaliação responsável das informações e dos caminhos possíveis." },
+              { "icon": "message", "title": "Comunicação transparente", "description": "Explicações diretas, sem complicar o que precisa ser compreendido." },
+              { "icon": "target", "title": "Estratégia adequada", "description": "Planejamento jurídico construído de acordo com cada demanda." }
+            ]
+          }
+        },
+        {
+          "type": "vasc-method",
+          "visible": true,
+          "props": {
+            "eyebrow": "Como trabalhamos",
+            "title": "Um caminho claro, etapa por etapa",
+            "subtitle": "Acompanhamento próximo e comunicação transparente do primeiro contato à condução jurídica.",
+            "steps": [
+              { "title": "Primeiro contato", "description": "Entendemos sua necessidade e ouvimos o contexto." },
+              { "title": "Análise do caso", "description": "Organizamos as informações e avaliamos os aspectos jurídicos." },
+              { "title": "Definição da estratégia", "description": "Apresentamos caminhos possíveis e alinhamos os próximos passos." },
+              { "title": "Acompanhamento jurídico", "description": "Mantemos você informado sobre a condução da demanda." }
+            ]
+          }
+        },
+        {
+          "type": "vasc-content",
+          "visible": true,
+          "props": {
+            "eyebrow": "Conteúdos jurídicos",
+            "title": "Informação para decisões mais conscientes",
+            "subtitle": "Materiais informativos para aproximar temas jurídicos do dia a dia.",
+            "articles": [
+              { "category": "Direito Civil", "title": "O que observar antes de assinar um contrato?", "summary": "Pontos de atenção para compreender obrigações, prazos e responsabilidades em um contrato.", "imageId": "asset:artigo-contratos-substituir.png", "href": "#contato", "ctaLabel": "Leia mais" },
+              { "category": "Direito Empresarial", "title": "Organização jurídica também faz parte do planejamento", "summary": "Como a revisão periódica de documentos pode apoiar decisões empresariais mais informadas.", "imageId": "asset:artigo-empresarial-substituir.png", "href": "#contato", "ctaLabel": "Leia mais" },
+              { "category": "Família e Sucessões", "title": "Documentos importantes em uma conversa jurídica", "summary": "Uma preparação inicial ajuda a tornar o atendimento mais claro e produtivo.", "imageId": "asset:artigo-familia-substituir.png", "href": "#contato", "ctaLabel": "Leia mais" }
+            ],
+            "disclaimer": "Conteúdo de caráter informativo. A análise jurídica depende das circunstâncias de cada caso."
+          }
+        },
+        {
+          "type": "vasc-faq",
+          "visible": true,
+          "props": {
+            "eyebrow": "Dúvidas frequentes",
+            "title": "O que você gostaria de saber?",
+            "items": [
+              { "question": "Como funciona o primeiro atendimento?", "answer": "A conversa inicial busca compreender sua necessidade, reunir informações relevantes e explicar os próximos passos possíveis." },
+              { "question": "Quais documentos devo levar?", "answer": "Se possível, reúna documentos relacionados ao assunto, contratos, comunicações e prazos. A lista pode variar conforme cada situação." },
+              { "question": "Como são definidos os honorários?", "answer": "Os valores e condições são apresentados com transparência após a compreensão do serviço necessário e antes de sua contratação." },
+              { "question": "Como acompanho o andamento do meu caso?", "answer": "A forma de comunicação e atualização é alinhada no início do atendimento, respeitando as particularidades da demanda." }
+            ],
+            "closing": "Ainda tem dúvidas? Estamos à disposição para ouvir você.",
+            "button": { "label": "Fale com o escritório", "url": "#contato" }
+          }
+        },
+        {
+          "type": "vasc-contact",
+          "visible": true,
+          "props": {
+            "eyebrow": "Contato",
+            "title": "Vamos conversar sobre sua necessidade jurídica?",
+            "subtitle": "Conte brevemente o que você precisa. A equipe retornará para entender como pode orientar você.",
+            "contactEmail": "E-mail a configurar",
+            "contactPhone": "Telefone a configurar",
+            "address": "Rua Exemplo, 000 — Centro, São Paulo/SP (endereço fictício; substituir)",
+            "hours": "Atendimento com horário agendado",
+            "whatsappButton": { "label": "Solicitar contato via WhatsApp", "url": "#contato" },
+            "formTitle": "Envie uma mensagem",
+            "formNote": "As informações serão utilizadas para retorno deste contato.",
+            "consentText": "Autorizo o uso dos dados enviados para retorno deste contato.",
+            "submitLabel": "Enviar mensagem",
+            "sendingLabel": "Enviando...",
+            "unavailableMessage": "Formulário aguardando configuração no painel.",
+            "sendErrorMessage": "Não foi possível enviar sua mensagem. Tente novamente.",
+            "detailsTitle": "Informações do escritório"
+          }
+        },
+        {
+          "type": "vasc-footer",
+          "visible": true,
+          "props": {
+            "brand": "VASCONCELOS",
+            "descriptor": "ADVOCACIA",
+            "summary": "Orientação jurídica responsável, com estratégia, clareza e proximidade.",
+            "navLinks": [
+              { "label": "Início", "href": "#inicio" },
+              { "label": "Sobre", "href": "#sobre" },
+              { "label": "Áreas de atuação", "href": "#atuacao" },
+              { "label": "Contato", "href": "#contato" }
+            ],
+            "areas": [
+              { "label": "Direito Civil", "href": "#atuacao" },
+              { "label": "Direito Empresarial", "href": "#atuacao" },
+              { "label": "Família e Sucessões", "href": "#atuacao" }
+            ],
+            "email": "E-mail a configurar",
+            "phone": "Telefone a configurar",
+            "socialLink": "",
+            "socialLabel": "Instagram",
+            "privacyLabel": "Política de privacidade",
+            "privacyHref": "#aviso-legal",
+            "navHeading": "Navegação",
+            "areasHeading": "Áreas de atuação",
+            "contactHeading": "Contato",
+            "noticeHeading": "Aviso institucional",
+            "footerTagline": "Advocacia · Ética · Transparência",
+            "disclaimer": "O conteúdo deste site é informativo e não constitui orientação jurídica para um caso concreto. A análise e as medidas cabíveis dependem das circunstâncias de cada situação.",
+            "copyright": "© Vasconcelos Advocacia. Todos os direitos reservados."
+          }
+        }
+      ]
+    }
+  ]
+}

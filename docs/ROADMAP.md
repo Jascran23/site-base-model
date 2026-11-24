@@ -1,4 +1,4 @@
-﻿# Mapa das etapas restantes (4 a 10)
+# Mapa das etapas restantes (4 a 10)
 
 Como usar com o Codex: **uma etapa por vez, uma branch por etapa** (`etapa-04-imagens`). Cole o prompt da etapa, revise o diff, rode os critérios de aceite e só então faça merge. Leia sempre `AGENTS.md` antes (o Codex o lê sozinho).
 
@@ -9,6 +9,8 @@ Decisão D1: `packages/shared` foi criado na Etapa 5 com o schema genérico de r
 Implementação da Etapa 6: `packages/shared/src/sections` mantém as seções-base, descritores de campos e registry; seções novas ficam em `packages/shared/src/sections/custom/` e o registry usa `import.meta.glob` via `scripts/build-section-registry.mjs`, compartilhado pelo cliente, SSR, API e seed. O PUT do rascunho valida tipo, versão e props, verifica permissões e exige `baseVersionId`; a interface usa autosave e `@dnd-kit`; `modules/templates` oferece CRUD protegido e cópia de rascunho para modelo. Seeds criam modelos genéricos de páginas para advocacia, saúde e institucional. Nenhuma migration foi necessária. Para aplicar permissões/modelos em uma instalação existente, rode `npm run seed`.
 
 Contrato de seção custom: exportar `type`, `label`, `schemaVersion`, `propsSchema`, `defaultProps`, `fields`, `clientCanHide` e `PublicSection`. Todo campo informa `editableByClient`; listas informam `itemSchema`, `min`, `max`, `clientCanAdd`, `clientCanRemove` e `clientCanReorder`. Seção e item de lista recebem UUID estável. Conteúdo legado sem IDs é normalizado de modo determinístico durante a leitura, sem regravar versões publicadas. A seção custom `services` substitui a implementação-base desse tipo e mantém conteúdo antigo convertendo `intro` em `subtitle`, adicionando ícone, IDs e `imageId` nulo.
+
+Para reduzir o trabalho de transformar layouts em seções, `packages/shared/src/sections/define-section.tsx` gera schema Zod, defaults e descritores a partir de slots, e `SectionImage` resolve mídia com `srcset` e lazy loading. `services` usa esse helper sem casos especiais no editor ou no SSR. O passo a passo e o template estão em `docs/CRIAR-SECAO.md`.
 
 Permissões de rascunho: clientes não podem adicionar, remover ou reordenar seções; só podem mudar visibilidade quando `clientCanHide` for verdadeiro. Alterações de itens exigem `items.manage` e as flags correspondentes da lista. O servidor compara itens por ID, audita rejeições e aplica min/max também ao master. `syncMediaUsages` percorre as propriedades aninhadas, incluindo imagens em listas. O seed remove concessões antigas de `sections.manage` e registra `items.manage` para aparecer na tela de usuários.
 
@@ -237,4 +239,10 @@ Aceites executados contra API e MySQL temporários:
 | (g) imagem em item da lista não pode ser excluída | passou: HTTP 409 |
 | (h) `max=12` para master | passou: HTTP 400 para 13 itens |
 
-O tipo atual de campo não inclui rich text e o repositório não contém sanitizador HTML. Os campos de texto permanecem texto simples, escapado pelo React; nenhuma saída HTML crua foi adicionada. JSON-LD e metas SEO foram conferidos no HTML SSR. Os dados de usuários, páginas e mídia dos testes foram removidos.
+As seções custom passaram a incluir campos rich text. O PUT e o importador aplicam o normalizador compartilhado, que remove markup e conteúdo ativo antes de persistir; a renderização segue como texto escapado pelo React, sem HTML cru. JSON-LD e metas SEO foram conferidos no HTML SSR. Os dados temporários dos testes foram removidos.
+
+## Complemento — importação local de sites
+
+A instalação pode importar páginas e imagens por `npm run import:site -- --dir site-import/<nome> [--dry-run] [--publish]`. O manifesto é validado com Zod; cada props passa pelo schema da seção no registry; imagens são resolvidas somente em slots declarados como imagem e enviadas ao serviço compartilhado de mídia. SHA-256 deduplica os assets. Páginas são atualizadas por slug, com rascunho idempotente; a publicação requer a flag global e `publish: true` no manifesto. As gravações usam transação e limpam os arquivos gerados no rollback. A pasta `site-import/` pode ser versionada; não existe script `verify:clean` nesta versão.
+
+Referência operacional e exemplo: `docs/IMPORTAR-SITE.md`.

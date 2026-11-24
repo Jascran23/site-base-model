@@ -15,6 +15,16 @@
       "types": "./dist/sections/custom-registry.d.ts",
       "import": "./dist/custom-registry.vite.js",
       "default": "./dist/custom-registry.vite.js"
+    },
+    "./sections/define-section": {
+      "types": "./dist/sections/define-section.d.ts",
+      "import": "./dist/sections/define-section.js",
+      "default": "./dist/sections/define-section.js"
+    },
+    "./sections/section-image": {
+      "types": "./dist/sections/section-image.d.ts",
+      "import": "./dist/sections/section-image.js",
+      "default": "./dist/sections/section-image.js"
     }
   },
   "scripts": {

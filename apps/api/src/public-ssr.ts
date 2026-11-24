@@ -12,10 +12,19 @@ import { verifyPreviewToken } from './modules/pages/pages.service.js';
 
 type InitialRender = { kind:'page'; data:PublicPageData } | { kind:'not-found' };
 type RenderModule = { render: (url:string,initial:InitialRender)=>string };
+type ViteManifestEntry = { file:string; isEntry?:boolean; css?:string[]; imports?:string[] };
 const webRoot=path.join(ROOT_DIR,'apps','web');
 
 function escapeHtml(value:string){return value.replace(/[&<>"']/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));}
 function safeJson(value:unknown){return JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');}
+function manifestAssetTags(manifest:Record<string,ViteManifestEntry>){
+  const entry=manifest['index.html']??Object.entries(manifest).find(([,item])=>item.isEntry)?.[1];
+  if(!entry)throw new Error('Entrada do cliente ausente no manifest do Vite.');
+  const css=new Set<string>();const preloads=new Set<string>();const visited=new Set<string>();
+  const visit=(chunk:ViteManifestEntry)=>{for(const file of chunk.css??[])css.add(file);for(const imported of chunk.imports??[]){if(visited.has(imported))continue;visited.add(imported);const dependency=manifest[imported];if(!dependency)continue;preloads.add(dependency.file);visit(dependency);}};
+  visit(entry);
+  return [...[...css].map((file)=>`<link rel="stylesheet" crossorigin href="/${file}">`),...[...preloads].map((file)=>`<link rel="modulepreload" crossorigin href="/${file}">`),`<script type="module" crossorigin src="/${entry.file}"></script>`].join('');
+}
 function headMarkup(initial:InitialRender,preview=false){
   if(initial.kind==='not-found')return '<title>Página não encontrada</title><meta name="robots" content="noindex">';
   const {page,site}=initial.data;const title=page.seo_title||page.title;const description=page.seo_description||'';
@@ -33,9 +42,13 @@ function headMarkup(initial:InitialRender,preview=false){
 }
 
 export async function installPublicRendering(app:Express){
-  let vite:import('vite').ViteDevServer|undefined;let template='';let renderModule:RenderModule|undefined;
+  let vite:import('vite').ViteDevServer|undefined;let template='';let renderModule:RenderModule|undefined;let productionAssetTags='';
   if(env.isProd){
     const dist=path.join(webRoot,'dist');template=await readFile(path.join(dist,'index.html'),'utf8');
+    const manifest=JSON.parse(await readFile(path.join(dist,'.vite','manifest.json'),'utf8')) as Record<string,ViteManifestEntry>;
+    productionAssetTags=manifestAssetTags(manifest);
+    template=template.replace(/<script type="module" crossorigin src="[^"]+"><\/script>/g,'').replace(/<link rel="(?:stylesheet|modulepreload)" crossorigin href="[^"]+">/g,'');
+    template=template.replace('</head>',`${productionAssetTags}</head>`);
     app.use(express.static(dist,{index:false,fallthrough:true,maxAge:'1h'}));
     const ssrFile=path.join(dist,'server','entry-server.js');renderModule=await import(pathToFileURL(ssrFile).href) as RenderModule;
   }else{
@@ -55,6 +68,7 @@ export async function installPublicRendering(app:Express){
       if(!renderModule)throw new Error('Renderizador SSR indisponível.');
       const appHtml=renderModule.render(req.originalUrl,initial);
       let html=template;if(vite)html=await vite.transformIndexHtml(req.originalUrl,html);
+      if(vite)html=html.replace('</head>','<link rel="stylesheet" href="/src/index.css?direct"></head>');
       html=html.replace('<!--ssr-head-->',headMarkup(initial,req.path.startsWith('/preview/')));
       html=html.replace('<div id="root"></div>',`<div id="root" data-public="${escapeHtml(safeJson(initial))}">${appHtml}</div>`);
       if(!html.includes('id="root" data-public='))throw new Error('O template HTML não possui o ponto de hidratação esperado.');

@@ -65,7 +65,18 @@ export function PageSettings() {
     }
     try {
       await api(`/pages/${id}`, { method: 'PATCH', body });
-      setNotice('Configurações salvas.'); await load();
+      setPage((current) => current ? {
+        ...current,
+        ...(canEdit ? { title, slug } : {}),
+        ...(canSeo ? {
+          seo_title: seoTitle || null,
+          seo_description: seoDescription || null,
+          seo_canonical: canonical || null,
+          seo_og_image_id: ogImageId,
+          seo_noindex: noindex ? 1 : 0,
+        } : {}),
+      } : current);
+      setNotice('Configurações salvas.');
     } catch (e) {
       setError(e instanceof ApiError && e.fields?.length ? e.fields.map((field) => field.message).join(' ') : e instanceof Error ? e.message : 'Não foi possível salvar.');
     } finally { setSaving(false); }
@@ -99,11 +110,11 @@ export function PageSettings() {
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-sm text-ink-500">Configurações da página</p><h1 className="text-2xl font-semibold">{page.title}</h1><p className="mt-1 text-sm text-ink-500">/{page.slug} · {page.status === 'published' ? 'Publicada' : 'Rascunho'}</p></div>
       <div className="flex flex-wrap gap-2">
-        {can('pages.view') && <button className="btn-ghost" onClick={() => void preview()}><Eye size={16} /> Visualizar rascunho</button>}
-        {can('templates.manage') && <button className="btn-ghost" onClick={() => void saveAsTemplate()}>Salvar como modelo</button>}
-        {can('pages.publish') && page.status === 'draft' && <button className="btn-primary" onClick={() => void perform('publish', 'Página publicada.')}>Publicar</button>}
-        {can('pages.publish') && page.status === 'published' && <button className="btn-ghost" onClick={() => void perform('unpublish', 'Página voltou para rascunho.')}>Despublicar</button>}
-        {can('pages.publish') && page.status === 'published' && !page.is_home && <button className="btn-ghost" onClick={() => void perform('set-home', 'Página definida como inicial.')}>Definir como inicial</button>}
+        {can('pages.view') && <button type="button" className="btn-ghost" onClick={() => void preview()}><Eye size={16} /> Visualizar rascunho</button>}
+        {can('templates.manage') && <button type="button" className="btn-ghost" onClick={() => void saveAsTemplate()}>Salvar como modelo</button>}
+        {can('pages.publish') && page.status === 'draft' && <button type="button" className="btn-primary" onClick={() => void perform('publish', 'Página publicada.')}>Publicar</button>}
+        {can('pages.publish') && page.status === 'published' && <button type="button" className="btn-ghost" onClick={() => void perform('unpublish', 'Página voltou para rascunho.')}>Despublicar</button>}
+        {can('pages.publish') && page.status === 'published' && !page.is_home && <button type="button" className="btn-ghost" onClick={() => void perform('set-home', 'Página definida como inicial.')}>Definir como inicial</button>}
       </div>
     </header>
 
@@ -131,10 +142,9 @@ export function PageSettings() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={noindex} onChange={(e) => setNoindex(e.target.checked)} disabled={!canSeo} /> Não indexar esta página</label>
       </section>
 
-      {canEdit ? <SectionEditor key={`${page.id}-${draft.id}`} initial={draft.content} versionId={draft.id} pageId={page.id} canStructure={user?.role === 'master'} /> : <section className="panel p-5"><h2 className="font-semibold">Conteúdo</h2><p className="mt-1 text-sm text-ink-500">Rascunho v{draft.id} com {draft.content.sections.length} seções. Você não tem permissão para editá-lo.</p></section>}
-
       {(canEdit || canSeo) && <div className="flex justify-end"><button className="btn-primary" disabled={saving}>{saving ? 'Salvando…' : 'Salvar configurações'}</button></div>}
     </form>
+    {canEdit ? <SectionEditor key={`${page.id}-${draft.id}`} initial={draft.content} versionId={draft.id} pageId={page.id} canStructure={user?.role === 'master'} /> : <section className="panel p-5"><h2 className="font-semibold">Conteúdo</h2><p className="mt-1 text-sm text-ink-500">Rascunho v{draft.id} com {draft.content.sections.length} seções. Você não tem permissão para editá-lo.</p></section>}
     <MediaPicker open={pickerOpen} onClose={() => setPickerOpen(false)} onSelect={(item) => { setOgImage(item); setOgImageId(item.id); setPickerOpen(false); }} />
   </div>;
 }

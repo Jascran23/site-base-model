@@ -9,7 +9,7 @@ import { asyncHandler, HttpError } from '../../lib/errors.js';
 import { audit } from '../../lib/audit.js';
 import { can, requireAuth, requirePermission } from '../../middleware/auth.js';
 import { syncMediaUsages } from '../media/media.service.js';
-import { clonePageDraftWithNewIds, createPreviewToken, extractMediaIds, normalizeSlug, pageDraftFromDb, verifyPreviewToken } from './pages.service.js';
+import { clonePageDraftWithNewIds, createPreviewToken, extractMediaIds, normalizePageRichText, normalizeSlug, pageDraftFromDb, verifyPreviewToken } from './pages.service.js';
 
 export const pagesRouter = Router();
 export const previewRouter = Router();
@@ -181,7 +181,7 @@ pagesRouter.get('/:id/draft', requirePermission('pages.view'), asyncHandler(asyn
 pagesRouter.put('/:id/draft', requirePermission('pages.edit'), asyncHandler(async (req, res) => {
   const id = parsePageId(req.params.id);
   const payload = z.object({ baseVersionId: z.number().int().positive(), content: pageDraftSchema }).strict().parse(req.body);
-  const content = payload.content;
+  const content = normalizePageRichText(payload.content);
   const mediaIds = extractMediaIds(content);
   if (mediaIds.length) requirePageAccess(req, 'media.select');
   const conn = await pool.getConnection();
