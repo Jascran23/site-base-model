@@ -1,5 +1,6 @@
 # AGENTS.md — regras do projeto
 
+
 Projeto-base de site institucional com CMS próprio. **Uma instalação independente por cliente.** Não é SaaS nem multi-tenant: não implemente nada disso.
 
 ## Antes de começar qualquer tarefa
