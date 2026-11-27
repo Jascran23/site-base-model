@@ -24,7 +24,6 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 
 function ContactFront({ eyebrow, title, subtitle, contactEmail, contactPhone, address, hours, whatsappButton, formTitle, formNote, consentText, submitLabel, sendingLabel, unavailableMessage, sendErrorMessage, detailsTitle, contactForm }: Props) {
   return <section id="contato" className={`${fullBleed} overflow-hidden rounded-t-[1.5rem] bg-[var(--color-surface)] py-14 sm:rounded-t-[2rem] sm:py-20`}>
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.16]" style={{ backgroundImage: 'repeating-radial-gradient(ellipse at 15% 35%, transparent 0 18px, var(--color-secondary) 19px 20px, transparent 21px 36px)' }} />
     <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-3xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-serif text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl lg:text-5xl">{title}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
       <div className="mx-auto mt-9 grid max-w-6xl gap-0 overflow-hidden rounded-lg bg-[var(--color-background)] shadow-md lg:mt-12 lg:grid-cols-[1.1fr_.9fr]">
