@@ -16,7 +16,7 @@ Projeto-base reutilizável: **uma instalação independente por cliente** (site,
 | 7 | Personalização de tema | ✅ implementada |
 | 8 | Site público dinâmico | ✅ SSR implementado; Lighthouse pulado por decisão do usuário |
 | 9 | SEO, formulários, configurações | ✅ implementada; typechecks, build e aceitação manual passaram |
-| 10 | Segurança final, testes, hospedagem | ⏳ |
+| 10 | Segurança, testes e operação | 🟨 implementação local concluída; workflow CI e ensaio no alvo aguardam execução |
 | Importação local de site | ✅ implementada; consulte `docs/IMPORTAR-SITE.md` |
 
 ## Estrutura
@@ -50,3 +50,6 @@ Etapa 8: o Express serve o site com SSR usando os mesmos componentes React e hid
 
 ## Rodar em desenvolvimento
 Veja `docs/INSTALACAO.md`. Resumo: `cp .env.example .env` → editar → `npm install` → `npm run setup` → `npm run dev:api` e `npm run dev:web`.
+
+## Etapa 10 e operação
+Rode `npm run test`, `npm run build` e `npm run verify:clean`. Para expurgar mensagens conforme a retenção configurada pelo master, agende `npm run purge:submissions`. Backup/restore, cron, PM2, Nginx e checklist de go-live estão em [docs/OPERACAO.md](docs/OPERACAO.md). A restauração real em MySQL vazio deve ser ensaiada no ambiente de implantação antes de publicar.

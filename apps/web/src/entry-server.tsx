@@ -1,6 +1,6 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router';
 import { AppRoutes, type InitialPublicRender } from './AppRoutes';
 
 export function render(url:string,initial:InitialPublicRender){

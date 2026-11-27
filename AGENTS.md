@@ -19,6 +19,8 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - `npm run dev:api` / `npm run dev:web`
 - `npm run typecheck -w apps/api` e `-w apps/web`
 - `npm run build`
+- `npm run test` e `npm run verify:clean`
+- `npm run purge:submissions` aplica a retenção configurada às mensagens dos formulários.
 - Importar conteúdo local: `npm run import:site -- --dir site-import/<nome> [--dry-run] [--publish]` (consulte `docs/IMPORTAR-SITE.md`).
 
 ## Regras de segurança (inegociáveis)
@@ -51,4 +53,4 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - Nenhum segredo ou arquivo de upload no diff.
 
 ## Estado atual
-Etapas 1 a 9 implementadas. As extensões de seção seguem o contrato acima e a Etapa 10 é a próxima do roadmap. Antes do typecheck/build da API, gere o registry compilado com `npm run build:section-registry -w apps/api`; os comandos `dev:api`, `dev:web`, `seed` e `build` fazem isso automaticamente.
+Etapas 1 a 9 implementadas; Etapa 10 implementa hardening, suíte automatizada e operação. Antes do typecheck/build da API, gere o registry compilado com `npm run build:section-registry -w apps/api`; os comandos `dev:api`, `dev:web`, `seed` e `build` fazem isso automaticamente. Backup/restauração deve ser ensaiado em banco descartável antes do go-live; veja `docs/OPERACAO.md`.

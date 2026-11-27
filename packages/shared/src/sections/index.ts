@@ -15,7 +15,7 @@ export function getSectionDefinition(type: string): SectionDefinition | undefine
 
 const base = z.object({
   id: z.string().uuid(), type: z.string().min(1).max(64), schemaVersion: z.number().int().positive(),
-  props: z.record(z.unknown()), hidden: z.boolean().optional(),
+  props: z.record(z.string(), z.unknown()), hidden: z.boolean().optional(),
 }).strict();
 
 export const sectionInstanceSchema = base.superRefine((section, ctx) => {

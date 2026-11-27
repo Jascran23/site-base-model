@@ -18,12 +18,13 @@ const schema = z.object({
   DB_PASSWORD: z.string().default(''),
   DB_NAME: z.string().min(1),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET precisa ter ao menos 32 caracteres'),
-  SESSION_TTL_HOURS: z.coerce.number().default(12),
+  SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(12),
   MASTER_NAME: z.string().optional(),
   MASTER_EMAIL: z.string().email().optional(),
   MASTER_PASSWORD: z.string().optional(),
   STORAGE_DIR: z.string().default('./storage/uploads'),
-  MAX_UPLOAD_MB: z.coerce.number().default(5),
+  MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(50).default(5),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -9,6 +9,7 @@ import { audit } from '../../lib/audit.js';
 import { can, requireAuth, requirePermission } from '../../middleware/auth.js';
 import { env } from '../../config/env.js';
 import { processImage, removeImageFiles, saveMediaBuffer, sanitizeOriginalName, validateImageBuffer } from './media.service.js';
+import { logger } from '../../lib/logger.js';
 
 export const mediaRouter = Router();
 mediaRouter.use(requireAuth);
@@ -151,7 +152,7 @@ mediaRouter.post('/:id/replace', requirePermission('media.upload'), receiveImage
   } catch (error) { await removeImageFiles(output.storedName, output.thumbName); throw error; }
   await audit(req, 'media.replace', 'media', id, { original_name: originalName });
   try { await removeImageFiles(rows[0].stored_name, rows[0].thumb_name); }
-  catch (error) { console.error('Não foi possível limpar os arquivos anteriores da imagem substituída.', error); }
+  catch (error) { logger.error({ err: error, mediaId: id }, 'Falha ao limpar arquivos da imagem substituída'); }
   res.json({ ok: true, ...output, url: `/uploads/${output.storedName}`, thumbnail_url: `/uploads/${output.thumbName}` });
 }));
 

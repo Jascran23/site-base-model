@@ -9,6 +9,7 @@ import { env } from '../../config/env.js';
 import { asyncHandler, HttpError } from '../../lib/errors.js';
 import { audit } from '../../lib/audit.js';
 import { COOKIE_NAME, hashToken, requireAuth } from '../../middleware/auth.js';
+import { hashPassword, passwordSchema } from '../../lib/password.js';
 
 export const authRouter = Router();
 
@@ -17,7 +18,7 @@ const loginLimiter = rateLimit({
   message: { error: 'Muitas tentativas. Aguarde alguns minutos.' },
 });
 
-const loginSchema = z.object({ email: z.string().email().max(190), password: z.string().min(1).max(200) });
+const loginSchema = z.object({ email: z.string().email().max(190), password: z.string().min(1).max(200) }).strict();
 
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 15;
@@ -76,6 +77,19 @@ authRouter.post('/logout', requireAuth, asyncHandler(async (req, res) => {
   await audit(req, 'auth.logout', 'user', req.auth!.user.id);
   res.clearCookie(COOKIE_NAME, { path: '/' });
   res.json({ ok: true });
+}));
+
+authRouter.post('/password', requireAuth, asyncHandler(async (req, res) => {
+  const input = z.object({ currentPassword: z.string().min(1).max(200), newPassword: passwordSchema }).strict().parse(req.body);
+  const [rows] = await pool.query<RowDataPacket[]>('SELECT password_hash FROM users WHERE id=? AND is_active=1', [req.auth!.user.id]);
+  if (!rows[0] || !await argon2.verify(String(rows[0].password_hash), input.currentPassword).catch(() => false)) {
+    throw new HttpError(403, 'A senha atual está incorreta.', 'INVALID_PASSWORD');
+  }
+  if (input.currentPassword === input.newPassword) throw new HttpError(400, 'A nova senha precisa ser diferente da atual.', 'INVALID_PASSWORD');
+  await pool.query('UPDATE users SET password_hash=?,failed_logins=0,locked_until=NULL WHERE id=?', [await hashPassword(input.newPassword), req.auth!.user.id]);
+  await pool.query('DELETE FROM sessions WHERE user_id=? AND id<>?', [req.auth!.user.id, req.auth!.sessionId]);
+  await audit(req, 'auth.password.change', 'user', req.auth!.user.id);
+  res.json({ ok: true, message: 'Senha atualizada. As outras sessões foram encerradas.' });
 }));
 
 async function profile(userId: number) {

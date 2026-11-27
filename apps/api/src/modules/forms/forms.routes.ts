@@ -30,7 +30,7 @@ publicFormsRouter.get('/:id',asyncHandler(async(req,res)=>{
 }));
 
 publicFormsRouter.post('/:id/submit',submitLimiter,asyncHandler(async(req,res)=>{
-  const id=idSchema.parse(req.params.id);const body=z.object({fields:z.record(z.unknown()),consent:z.literal(true),website:z.string().max(500).default('')}).strict().parse(req.body);
+  const id=idSchema.parse(req.params.id);const body=z.object({fields:z.record(z.string(),z.unknown()),consent:z.literal(true),website:z.string().max(500).default('')}).strict().parse(req.body);
   const [rows]=await pool.query<RowDataPacket[]>('SELECT id,fields,success_message,error_message FROM form_definitions WHERE id=?',[id]);
   if(!rows[0])throw new HttpError(404,'Formulário não encontrado.');
   const fields=parseStoredFields(rows[0].fields);const data=makeSubmissionSchema(fields).parse(body.fields);

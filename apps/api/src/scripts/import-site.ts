@@ -19,7 +19,7 @@ const seoSchema = z.object({
 const manifestSchema = z.object({ pages: z.array(z.object({
   title: z.string().trim().min(2).max(190), slug: z.string().trim().min(1).max(190),
   isHome: z.boolean().default(false), publish: z.boolean().default(true), seo: seoSchema,
-  sections: z.array(z.object({ type: z.string().min(1).max(64), visible: z.boolean().default(true), props: z.record(z.unknown()) }).strict()).max(100),
+  sections: z.array(z.object({ type: z.string().min(1).max(64), visible: z.boolean().default(true), props: z.record(z.string(), z.unknown()) }).strict()).max(100),
 }).strict()).min(1) }).strict();
 type Manifest = z.infer<typeof manifestSchema>;
 type Asset = { buffer: Buffer; originalName: string; sha256: string };

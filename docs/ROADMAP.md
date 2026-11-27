@@ -2,7 +2,7 @@
 
 Como usar com o Codex: **uma etapa por vez, uma branch por etapa** (`etapa-04-imagens`). Cole o prompt da etapa, revise o diff, rode os critérios de aceite e só então faça merge. Leia sempre `AGENTS.md` antes (o Codex o lê sozinho).
 
-Estado atual: Etapas 1 a 9 implementadas e build/typechecks verificados; Lighthouse da Etapa 8 pulado por decisão do usuário. A Etapa 10 trata de segurança final, testes e hospedagem.
+Estado atual: Etapas 1 a 9 implementadas e build/typechecks verificados; Lighthouse da Etapa 8 pulado por decisão do usuário. Etapa 10: hardening, testes, CI e guias operacionais implementados localmente; o workflow com MySQL descartável foi criado, mas ainda não executado.
 
 Decisão D1: `packages/shared` foi criado na Etapa 5 com o schema genérico de rascunho e tipos de página compartilhados entre API e web. O registry foi concluído na Etapa 6.
 
@@ -191,16 +191,16 @@ Componentes iniciais: header, hero, about, services, specialties, team, differen
 
 ---
 
-## Etapa 10. Segurança, testes e hospedagem (≈ 2 semanas)
+## Etapa 10. Segurança, testes e hospedagem — implementação concluída; validação CI/alvo pendente
 
-- **Segurança:** CSP via helmet ajustada ao SSR, revisar cabeçalhos, `npm audit`, revisão de todas as rotas (toda rota de escrita com `requireAuth` + `requirePermission`), upload e XSS em campos ricos, limites de payload, troca de senha pelo próprio usuário, expiração e revogação de sessões.
-- **Testes:** `vitest` + `supertest` na API (auth, permissões por rota, upload, publish, formulários); smoke test do front (Playwright, opcional). Rodar em CI.
-- **Backup:** script `scripts/backup.sh` (`mysqldump` + `tar` de `storage/uploads`, retenção configurável) e exemplo de cron; documentar restauração.
-- **LGPD:** política de retenção/exclusão de `form_submissions`, texto-base de política de privacidade (modelo), registro de consentimento.
-- **Operação:** `ecosystem.config.cjs` (PM2), exemplo de Nginx com HTTPS, healthcheck, logs estruturados (`pino`).
-- **Duplicação limpa:** script `npm run verify:clean` que falha se houver `.env`, uploads ou credenciais no repositório; checklist de entrega ao cliente.
+- **Segurança:** CSP via Helmet ajustada a SSR/HMR, auditoria de escrita, validação estrita e payload de 1 MB; endpoint autenticado de troca de senha encerra outras sessões; TTL validado e revogação mantidos.
+- **Testes:** Vitest + Supertest na API para validação de login, permissão, CSRF e consentimento; CI roda testes, typechecks, build e verificação limpa.
+- **Backup:** `scripts/backup.sh` inclui dump consistente MySQL e uploads, retenção configurável, credenciais temporárias protegidas e instrução de cron/restauração em `docs/OPERACAO.md`.
+- **LGPD:** expurgo em lotes via `npm run purge:submissions`, prazo configurável, consentimento persistido e modelo de política em `docs/OPERACAO.md`.
+- **Operação:** PM2, exemplo Nginx HTTPS, healthcheck com conexão ao banco e logs estruturados Pino em JSON.
+- **Duplicação limpa:** `npm run verify:clean` confere arquivos de ambiente, uploads e padrões de credenciais em arquivos versionados, permitindo `.env.example` e `site-import/`.
 
-**Aceite:** suíte verde; backup e restauração testados em banco vazio; checklist de go-live concluído; `verify:clean` passa no template.
+**Aceite:** localmente, build, typechecks, 9 testes, `npm audit` (0 vulnerabilidades) e `verify:clean` passaram. O CI foi configurado para migrar MySQL 8 descartável e testar backup/restauração em outro schema vazio; falta executar o workflow e repetir o ensaio no ambiente de implantação antes do go-live.
 
 **Prompt**
 > Implemente a Etapa 10 conforme docs/ROADMAP.md. Comece por uma auditoria: liste toda rota de escrita e confirme auth, permissão e validação; reporte as lacunas antes de corrigir.

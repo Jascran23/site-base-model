@@ -21,14 +21,14 @@ const createSchema = z.object({
   email: z.string().email().max(190).transform((v) => v.toLowerCase()),
   password: passwordSchema,
   permissions: permissionList.default([]),
-});
+}).strict();
 
 const updateSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   is_active: z.boolean().optional(),
   password: passwordSchema.optional(),
   permissions: permissionList.optional(),
-});
+}).strict().refine((data) => Object.keys(data).length > 0, 'Informe ao menos um campo para atualizar.');
 
 usersRouter.get('/permissions', (_req, res) => {
   res.json({ permissions: PERMISSIONS.filter((p) => !p.masterOnly) });

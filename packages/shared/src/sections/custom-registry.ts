@@ -37,7 +37,7 @@ export const getSectionDefinition = (type: string) => sectionRegistry[type];
 
 const baseSection = z.object({
   id: z.string().uuid(), type: z.string().min(1).max(64), schemaVersion: z.number().int().positive(),
-  props: z.record(z.unknown()), hidden: z.boolean().optional(), visible: z.boolean().optional(),
+  props: z.record(z.string(), z.unknown()), hidden: z.boolean().optional(), visible: z.boolean().optional(),
 }).strict();
 
 export const sectionInstanceSchema = baseSection.superRefine((section, ctx) => {

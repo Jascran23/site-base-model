@@ -1,0 +1,79 @@
+import express from 'express';
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+import type { AuthContext } from '../src/middleware/auth.js';
+import { csrfProtection } from '../src/middleware/auth.js';
+import { errorHandler } from '../src/middleware/error.js';
+import { authRouter } from '../src/modules/auth/auth.routes.js';
+import { formsAdminRouter, publicFormsRouter } from '../src/modules/forms/forms.routes.js';
+import { usersRouter } from '../src/modules/users/users.routes.js';
+import { mediaRouter } from '../src/modules/media/media.routes.js';
+import { pagesRouter } from '../src/modules/pages/pages.routes.js';
+
+function createApp(auth?: AuthContext) {
+  const app = express();
+  app.use(express.json());
+  app.use((req, _res, next) => { if (auth) req.auth = auth; next(); });
+  app.use(csrfProtection);
+  app.use('/api/auth', authRouter);
+  app.use('/api/users', usersRouter);
+  app.use('/api/public/forms', publicFormsRouter);
+  app.use('/api/forms', formsAdminRouter);
+  app.use('/api/media', mediaRouter);
+  app.use('/api/pages', pagesRouter);
+  app.use(errorHandler);
+  return app;
+}
+
+const client: AuthContext = { sessionId: 'session-id', csrfToken: 'a'.repeat(64), user: { id: 2, name: 'Cliente', email: 'cliente@example.com', role: 'client_admin' }, permissions: new Set() };
+const master: AuthContext = { ...client, user: { ...client.user, id: 1, role: 'master' }, permissions: new Set(['*']) };
+
+describe('API: autenticação, permissões e validação', () => {
+  it('rejeita login com propriedades extras ou campos ausentes antes de consultar o banco', async () => {
+    const app = createApp();
+    expect((await request(app).post('/api/auth/login').send({ email: 'a@example.com' })).status).toBe(400);
+    expect((await request(app).post('/api/auth/login').send({ email: 'a@example.com', password: 'x', admin: true })).status).toBe(400);
+  });
+
+  it('protege a rota de usuários com 401 e 403 no servidor', async () => {
+    expect((await request(createApp()).get('/api/users/permissions')).status).toBe(401);
+    expect((await request(createApp(client)).get('/api/users/permissions')).status).toBe(403);
+    const allowed = await request(createApp(master)).get('/api/users/permissions');
+    expect(allowed.status).toBe(200);
+    expect(allowed.body.permissions).toBeInstanceOf(Array);
+  });
+
+  it.each([
+    ['upload da biblioteca', '/api/media', 'post', client],
+    ['publicação de página', '/api/pages/1/publish', 'post', client],
+    ['definições de formulário', '/api/forms/definitions', 'get', client],
+  ] as const)('nega %s ao cliente sem a permissão correspondente', async (_label, url, method, user) => {
+    const response = await request(createApp(user))[method](url).send({});
+    expect(response.status).toBe(403);
+  });
+
+  it('rejeita arquivo falso com extensão e MIME de imagem', async () => {
+    const response = await request(createApp(master)).post('/api/media')
+      .set('X-CSRF-Token', master.csrfToken)
+      .field('alt_text', 'teste')
+      .attach('file', Buffer.from('<script>alert(1)</script>'), { filename: 'fake.jpg', contentType: 'image/jpeg' });
+    expect(response.status).toBe(400);
+  });
+
+  it('nega publicação sem sessão antes de acessar o banco', async () => {
+    expect((await request(createApp()).post('/api/pages/1/publish').send({})).status).toBe(401);
+  });
+
+  it('exige CSRF em escrita autenticada e aceita o token da sessão', async () => {
+    const app = createApp(master);
+    app.post('/csrf-check', (_req, res) => res.json({ ok: true }));
+    expect((await request(app).post('/csrf-check').send({})).status).toBe(403);
+    expect((await request(app).post('/csrf-check').set('X-CSRF-Token', master.csrfToken).send({})).status).toBe(200);
+  });
+
+  it('exige consentimento literal no envio público do formulário', async () => {
+    const response = await request(createApp()).post('/api/public/forms/1/submit').send({ fields: { nome: 'Pessoa' }, consent: false, website: '' });
+    expect(response.status).toBe(400);
+    expect(response.body.fields).toBeInstanceOf(Array);
+  });
+});
