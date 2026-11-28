@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, Image as ImageIcon, X } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { type PageDraft, type PageSummary } from '@cms/shared';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';

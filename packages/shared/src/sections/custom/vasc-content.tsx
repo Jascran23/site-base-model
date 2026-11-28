@@ -4,12 +4,12 @@ import { ArrowUpRight, fullBleed, SectionKicker } from '../vasconcelos-ui.js';
 
 const slots = {
   eyebrow: { type: 'text', label: 'Chamada superior', default: 'Conteúdos jurídicos', editableByClient: true, maxLength: 70 },
-  title: { type: 'text', label: 'Título', default: 'Informação para decisões mais conscientes', editableByClient: true, maxLength: 140 },
-  subtitle: { type: 'richText', label: 'Introdução', default: 'Materiais informativos para aproximar temas jurídicos do dia a dia.', editableByClient: true, maxLength: 360 },
+  title: { type: 'text', label: 'Título', default: 'Leituras sobre temas jurídicos', editableByClient: true, maxLength: 140 },
+  subtitle: { type: 'richText', label: 'Introdução', default: 'Textos informativos sobre contratos, relações empresariais e documentos.', editableByClient: true, maxLength: 360 },
   articles: { type: 'list', label: 'Artigos', itemLabel: 'Artigo', default: [
-    { category: 'Direito Civil', title: 'O que observar antes de assinar um contrato?', summary: 'Pontos de atenção para compreender obrigações, prazos e responsabilidades em um contrato.', imageId: null, href: '#contato', ctaLabel: 'Leia mais' },
-    { category: 'Direito Empresarial', title: 'Organização jurídica também faz parte do planejamento', summary: 'Como a revisão periódica de documentos pode apoiar decisões empresariais mais informadas.', imageId: null, href: '#contato', ctaLabel: 'Leia mais' },
-    { category: 'Família e Sucessões', title: 'Documentos importantes em uma conversa jurídica', summary: 'Uma preparação inicial ajuda a tornar o atendimento mais claro e produtivo.', imageId: null, href: '#contato', ctaLabel: 'Leia mais' },
+    { category: 'Direito Civil', title: 'Contratos: pontos para analisar', summary: 'Cláusulas, prazos e obrigações ajudam a contextualizar a relação descrita em um contrato.', imageId: null, href: '#contato', ctaLabel: 'Converse sobre o tema' },
+    { category: 'Direito Empresarial', title: 'Relações jurídicas na atividade empresarial', summary: 'Contratos e documentos podem ser analisados conforme a atividade e a situação apresentada.', imageId: null, href: '#contato', ctaLabel: 'Converse sobre o tema' },
+    { category: 'Família e Sucessões', title: 'Organização de informações e documentos', summary: 'A documentação relevante varia de acordo com o assunto e as circunstâncias de cada caso.', imageId: null, href: '#contato', ctaLabel: 'Converse sobre o tema' },
   ], min: 2, max: 6, clientCanAdd: true, clientCanRemove: true, clientCanReorder: true, editableByClient: true,
   item: {
     category: { type: 'text', label: 'Categoria', default: 'Conteúdo', editableByClient: true, maxLength: 50 },
@@ -27,12 +27,12 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function ContentFront({ eyebrow, title, subtitle, articles, disclaimer, mediaUrls, mediaMeta }: Props) {
   return <section id="conteudos" className={`${fullBleed} bg-[var(--color-surface)] py-16 sm:py-20`}>
     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="max-w-2xl"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-serif text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl">{title}</h2><p className="mt-4 text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8"><div className="max-w-2xl"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-5 text-3xl leading-[1.12] tracking-[-0.025em] text-[var(--color-primary)] sm:text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>{title}</h2><p className="mt-5 max-w-xl text-sm leading-7 text-[var(--color-text-muted)] sm:leading-8">{subtitle}</p></div>
         <p className="max-w-xs text-xs leading-5 text-[var(--color-text-muted)] sm:text-right">{disclaimer}</p></div>
-      <div className="mt-8 grid gap-4 md:grid-cols-3 lg:mt-10">
-        {articles.map((article) => <article key={article.id} className="group overflow-hidden border border-[var(--color-primary)]/10 bg-[var(--color-background)] shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-          <div className="relative overflow-hidden bg-[var(--color-primary)]/10"><SectionImage mediaId={article.imageId} mediaUrls={mediaUrls} mediaMeta={mediaMeta} alt="" sizes="(max-width: 768px) 100vw, 33vw" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.03]" /><span className="absolute bottom-3 left-3 bg-[var(--color-background)] px-3 py-1.5 text-[0.55rem] font-semibold uppercase tracking-[0.13em] text-[var(--color-primary)]">{article.category}</span></div>
-          <div className="p-5 sm:p-6"><h3 className="font-serif text-xl leading-snug text-[var(--color-primary)]">{article.title}</h3><p className="mt-3 min-h-14 text-xs leading-6 text-[var(--color-text-muted)]">{article.summary}</p><a href={article.href} className="mt-5 inline-flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-primary)] hover:text-[var(--color-secondary)]">{article.ctaLabel}<ArrowUpRight size={14} /></a></div>
+      <div className="mt-10 grid gap-5 sm:mt-12 md:grid-cols-3 md:gap-4 lg:mt-14">
+        {articles.map((article) => <article key={article.id} className="group overflow-hidden border border-[var(--color-primary)]/10 bg-[var(--color-background)] shadow-sm transition-shadow duration-300 motion-reduce:transition-none hover:shadow-md">
+          <div className="relative isolate min-h-32 overflow-hidden bg-[var(--color-primary)]/10"><SectionImage mediaId={article.imageId} mediaUrls={mediaUrls} mediaMeta={mediaMeta} alt="" sizes="(max-width: 768px) 100vw, 33vw" className="aspect-[16/9] w-full object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.02]" /><span className="absolute bottom-2 left-2 right-2 z-10 block w-fit max-w-[calc(100%-1rem)] whitespace-normal break-words bg-[var(--color-background)] px-3 py-2 text-[0.62rem] font-semibold uppercase leading-snug tracking-[0.08em] text-[var(--color-primary)] sm:bottom-3 sm:left-3 sm:right-3 sm:px-3 sm:py-1.5 sm:text-[0.65rem]">{article.category}</span></div>
+          <div className="p-5 sm:p-6"><h3 className="text-xl leading-snug text-[var(--color-primary)]" style={{ fontFamily: 'var(--font-heading)' }}>{article.title}</h3><p className="mt-3 min-h-14 text-xs leading-6 text-[var(--color-text-muted)] sm:leading-7">{article.summary}</p><a href={article.href} className="mt-5 inline-flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-primary)] transition-colors hover:text-[var(--color-secondary)] motion-reduce:transition-none">{article.ctaLabel}<ArrowUpRight size={14} /></a></div>
         </article>)}
       </div>
     </div>

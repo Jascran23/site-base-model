@@ -25,18 +25,18 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function ContactFront({ eyebrow, title, subtitle, contactEmail, contactPhone, address, hours, whatsappButton, formTitle, formNote, consentText, submitLabel, sendingLabel, unavailableMessage, sendErrorMessage, detailsTitle, contactForm }: Props) {
   return <section id="contato" className={`${fullBleed} overflow-hidden rounded-t-[1.5rem] bg-[var(--color-surface)] py-14 sm:rounded-t-[2rem] sm:py-20`}>
     <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-3xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-serif text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl lg:text-5xl">{title}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
+      <div className="mx-auto max-w-3xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-[var(--font-heading)] text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl lg:text-5xl">{title}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
       <div className="mx-auto mt-9 grid max-w-6xl gap-0 overflow-hidden rounded-lg bg-[var(--color-background)] shadow-md lg:mt-12 lg:grid-cols-[1.1fr_.9fr]">
-        <div className="p-5 sm:p-8 lg:p-10"><h3 className="font-serif text-2xl text-[var(--color-primary)]">{formTitle}</h3><p className="mt-2 text-xs text-[var(--color-text-muted)]">{formNote}</p><div className="mt-6"><LegalContactForm form={contactForm} consentText={consentText} submitLabel={submitLabel} sendingLabel={sendingLabel} unavailableMessage={unavailableMessage} sendErrorMessage={sendErrorMessage} /></div></div>
+        <div className="p-5 sm:p-8 lg:p-10"><h3 className="font-[var(--font-heading)] text-2xl text-[var(--color-primary)]">{formTitle}</h3><p className="mt-2 text-xs text-[var(--color-text-muted)]">{formNote}</p><div className="mt-6"><LegalContactForm form={contactForm} consentText={consentText} submitLabel={submitLabel} sendingLabel={sendingLabel} unavailableMessage={unavailableMessage} sendErrorMessage={sendErrorMessage} /></div></div>
         <aside className="border-t border-[var(--color-secondary)]/20 bg-[var(--color-primary)] p-5 text-[var(--color-background)] sm:p-8 lg:border-l lg:border-t-0 lg:p-10">
-          <h3 className="font-serif text-2xl">{detailsTitle}</h3>
+          <h3 className="font-[var(--font-heading)] text-2xl">{detailsTitle}</h3>
           <ul className="mt-7 space-y-5 text-sm">
             <li className="flex gap-3"><span className="text-[var(--color-secondary)]"><Phone size={17} /></span><span>{contactPhone}</span></li>
             <li className="flex gap-3"><span className="text-[var(--color-secondary)]"><Mail size={17} /></span><span>{contactEmail}</span></li>
             <li className="flex gap-3"><span className="text-[var(--color-secondary)]"><MapPin size={17} /></span><span>{address}</span></li>
             <li className="flex gap-3"><span className="text-[var(--color-secondary)]"><Clock3 size={17} /></span><span>{hours}</span></li>
           </ul>
-          <a href={whatsappButton.url} className="mt-8 inline-flex min-h-11 items-center gap-3 border border-[var(--color-secondary)] px-4 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-secondary)] transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)]" style={{ borderRadius: 'var(--button-radius)' }}>{whatsappButton.label}<ArrowUpRight size={15} /></a>
+          <a href={whatsappButton.url} className="mt-8 inline-flex min-h-11 items-center gap-3 border border-[var(--color-secondary)] px-4 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-secondary)] motion-reduce:transition-none transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)]" style={{ borderRadius: 'var(--button-radius)' }}>{whatsappButton.label}<ArrowUpRight size={15} /></a>
         </aside>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Copy, Eye, FilePlus2, Globe, House, Pencil, Search, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { type PageSummary } from '@cms/shared';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';

@@ -3,8 +3,8 @@ import { ArrowUpRight, LegalIcon, fullBleed, legalIconNames, SectionKicker } fro
 
 const slots = {
   eyebrow: { type: 'text', label: 'Chamada superior', default: 'Áreas de atuação', editableByClient: true, maxLength: 70 },
-  title: { type: 'text', label: 'Título', default: 'Atuação jurídica com visão de conjunto', editableByClient: true, maxLength: 150 },
-  subtitle: { type: 'richText', label: 'Introdução', default: 'Orientação responsável para pessoas e empresas em diferentes momentos e desafios.', editableByClient: true, maxLength: 400 },
+  title: { type: 'text', label: 'Título', default: 'Áreas de atuação', editableByClient: true, maxLength: 150 },
+  subtitle: { type: 'richText', label: 'Introdução', default: 'Conheça os temas atendidos pelo escritório. O enquadramento depende dos fatos e documentos de cada situação.', editableByClient: true, maxLength: 400 },
   items: { type: 'list', label: 'Áreas', itemLabel: 'Área', default: [
     { icon: 'scale', title: 'Direito Civil', description: 'Orientação em contratos, responsabilidades, relações de consumo e questões patrimoniais.', href: '#contato' },
     { icon: 'briefcase', title: 'Direito Empresarial', description: 'Apoio jurídico para decisões, contratos e relações que fazem parte da atividade empresarial.', href: '#contato' },
@@ -27,12 +27,12 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function AreasFront({ eyebrow, title, subtitle, items, moreLabel }: Props) {
   return <section id="atuacao" className={`${fullBleed} bg-[var(--color-surface)] py-16 sm:py-20`}>
     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-2xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-serif text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl">{title}</h2><p className="mt-4 text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
-      <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-4">
-        {items.map((item) => <article key={item.id} className="group flex min-h-52 flex-col border border-[var(--color-secondary)]/20 bg-[var(--color-background)] p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--color-secondary)]/60 hover:shadow-md sm:p-6">
+      <div className="mx-auto max-w-2xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-5 text-3xl leading-[1.12] tracking-[-0.025em] text-[var(--color-primary)] sm:text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>{title}</h2><p className="mt-5 text-sm leading-7 text-[var(--color-text-muted)] sm:leading-8">{subtitle}</p></div>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-5">
+        {items.map((item) => <article key={item.id} className="group flex min-h-52 flex-col border border-[var(--color-secondary)]/20 bg-[var(--color-background)] p-5 shadow-sm transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none hover:border-[var(--color-secondary)]/60 hover:shadow-md sm:p-6">
           <div className="grid h-11 w-11 place-items-center rounded-full border border-[var(--color-secondary)]/45 text-[var(--color-secondary)]"><LegalIcon name={item.icon} size={21} /></div>
-          <h3 className="mt-5 font-serif text-lg text-[var(--color-primary)]">{item.title}</h3><p className="mt-2 flex-1 text-xs leading-6 text-[var(--color-text-muted)]">{item.description}</p>
-          <a href={item.href} className="mt-4 inline-flex w-fit items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-primary)] transition group-hover:text-[var(--color-secondary)]">{moreLabel}<ArrowUpRight size={13} /></a>
+          <h3 className="mt-5 text-lg text-[var(--color-primary)]" style={{ fontFamily: 'var(--font-heading)' }}>{item.title}</h3><p className="mt-2 flex-1 text-xs leading-6 text-[var(--color-text-muted)]">{item.description}</p>
+          <a href={item.href} className="mt-4 inline-flex min-h-10 w-fit items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-primary)] transition-colors group-hover:text-[var(--color-secondary)] motion-reduce:transition-none">{moreLabel}<ArrowUpRight size={13} /></a>
         </article>)}
       </div>
     </div>

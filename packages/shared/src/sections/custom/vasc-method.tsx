@@ -22,12 +22,12 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function MethodFront({ eyebrow, title, subtitle, steps }: Props) {
   return <section id="metodologia" className={`${fullBleed} bg-[var(--color-background)] py-16 sm:py-20`}>
     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-2xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-serif text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl">{title}</h2><p className="mt-4 text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
+      <div className="mx-auto max-w-2xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-[var(--font-heading)] text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl">{title}</h2><p className="mt-4 text-sm leading-7 text-[var(--color-text-muted)]">{subtitle}</p></div>
       <div className="relative mt-10 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-0">
         <div aria-hidden="true" className="absolute left-[12%] right-[12%] top-7 hidden h-px bg-[var(--color-secondary)]/40 lg:block" />
         {steps.map((step, index) => <article key={step.id} className="relative text-center lg:px-5">
-          <div className="relative z-10 mx-auto grid h-14 w-14 place-items-center rounded-full border border-[var(--color-secondary)] bg-[var(--color-background)] font-serif text-lg text-[var(--color-secondary)] shadow-sm">0{index + 1}</div>
-          <h3 className="mt-5 font-serif text-lg text-[var(--color-primary)]">{step.title}</h3><p className="mx-auto mt-2 max-w-xs text-xs leading-6 text-[var(--color-text-muted)]">{step.description}</p>
+          <div className="relative z-10 mx-auto grid h-14 w-14 place-items-center rounded-full border border-[var(--color-secondary)] bg-[var(--color-background)] font-[var(--font-heading)] text-lg text-[var(--color-secondary)] shadow-sm">0{index + 1}</div>
+          <h3 className="mt-5 font-[var(--font-heading)] text-lg text-[var(--color-primary)]">{step.title}</h3><p className="mx-auto mt-2 max-w-xs text-xs leading-6 text-[var(--color-text-muted)]">{step.description}</p>
         </article>)}
       </div>
     </div>

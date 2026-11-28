@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { DEFAULT_THEME, themeToCssVars, type ThemeTokens } from '@cms/shared';
 import { api } from '../lib/api';
 

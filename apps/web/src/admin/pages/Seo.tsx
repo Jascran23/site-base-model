@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { api } from '../../lib/api';
 
 type SeoPage={id:number;title:string;slug:string;status:'draft'|'published';is_home:number;seo_title:string|null;seo_description:string|null;seo_canonical:string|null;seo_og_image_id:number|null;seo_noindex:boolean};

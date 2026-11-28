@@ -23,13 +23,13 @@ function HeaderFront({ brand, descriptor, links, callToAction }: Props) {
   return <header className={`${fullBleed} sticky top-0 z-40 border-b border-white/10 bg-[var(--color-primary)] text-[var(--color-background)] shadow-md`}>
     <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-3.5 sm:px-8 lg:px-12">
       <a href="#inicio" className="shrink-0 leading-none" aria-label={`${brand} ${descriptor}`}>
-        <span className="block font-serif text-lg tracking-[0.12em] text-[var(--color-secondary)] sm:text-xl">{brand}</span>
+        <span className="block font-[var(--font-heading)] text-lg tracking-[0.12em] text-[var(--color-secondary)] sm:text-xl">{brand}</span>
         <span className="mt-1 block text-[0.55rem] tracking-[0.28em] text-white/65">{descriptor}</span>
       </a>
       <nav aria-label="Navegação principal" className="hidden items-center gap-5 lg:flex xl:gap-7">
-        {links.map((link) => <a key={link.id} href={link.href} className="text-[0.62rem] font-medium uppercase tracking-[0.13em] text-white/75 transition hover:text-[var(--color-secondary)]">{link.label}</a>)}
+        {links.map((link) => <a key={link.id} href={link.href} className="text-[0.62rem] font-medium uppercase tracking-[0.13em] text-white/75 motion-reduce:transition-none transition hover:text-[var(--color-secondary)]">{link.label}</a>)}
       </nav>
-      <a href={callToAction.url} className="hidden items-center gap-2 border border-[var(--color-secondary)] px-4 py-2.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-secondary)] transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)] lg:inline-flex" style={{ borderRadius: 'var(--button-radius)' }}>
+      <a href={callToAction.url} className="hidden items-center gap-2 border border-[var(--color-secondary)] px-4 py-2.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-secondary)] motion-reduce:transition-none transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)] lg:inline-flex" style={{ borderRadius: 'var(--button-radius)' }}>
         {callToAction.label}<ArrowRight size={13} />
       </a>
       <button type="button" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} onClick={() => setOpen((value) => !value)} className="inline-flex rounded border border-white/20 p-2 text-[var(--color-secondary)] lg:hidden">

@@ -31,10 +31,10 @@
           "type": "vasc-hero",
           "visible": true,
           "props": {
-            "eyebrow": "Advocacia estratégica · atendimento próximo",
-            "titleLead": "Segurança jurídica para",
-            "titleAccent": "decisões que transformam.",
-            "subtitle": "Atuação estratégica e atendimento personalizado para proteger seus direitos e orientar suas decisões.",
+            "eyebrow": "Advocacia · orientação jurídica",
+            "titleLead": "Direito com clareza,",
+            "titleAccent": "caso a caso.",
+            "subtitle": "Conheça as áreas de atuação e os canais de contato do escritório. Cada situação exige análise própria.",
             "portraitImageId": "asset:hero-foto-advogado-substituir.png",
             "portraitAlt": "Placeholder gráfico; substituir pela fotografia profissional autorizada do Dr. Gabriel Vasconcelos",
             "lawyerName": "Dr. Gabriel Vasconcelos",
@@ -48,9 +48,9 @@
           "visible": true,
           "props": {
             "eyebrow": "Sobre o escritório",
-            "title": "Conhecimento jurídico.",
-            "accentTitle": "Visão estratégica. Compromisso com você.",
-            "body": "O Dr. Gabriel Vasconcelos é advogado e consultor jurídico. Seu trabalho combina análise criteriosa, comunicação clara e atenção às particularidades de cada pessoa e negócio.\n\nCada demanda é conduzida com responsabilidade, ética e proximidade, desde a primeira conversa até o acompanhamento dos próximos passos.",
+            "title": "Gabriel Vasconcelos",
+            "accentTitle": "Advogado e consultor jurídico",
+            "body": "Este site reúne informações sobre as áreas de atuação e os canais de contato do escritório. As informações de cada atendimento são analisadas conforme as particularidades da situação apresentada.",
             "imageId": "asset:sobre-ambiente-escritorio-substituir.png",
             "imageAlt": "Placeholder gráfico de ambiente corporativo; substituir por fotografia autorizada do escritório",
             "signature": "Gabriel Vasconcelos",
@@ -67,8 +67,8 @@
           "visible": true,
           "props": {
             "eyebrow": "Áreas de atuação",
-            "title": "Atuação jurídica com visão de conjunto",
-            "subtitle": "Orientação responsável para pessoas e empresas em diferentes momentos e desafios.",
+            "title": "Áreas de atuação",
+            "subtitle": "Conheça os temas atendidos pelo escritório. O enquadramento depende dos fatos e documentos de cada situação.",
             "items": [
               { "icon": "scale", "title": "Direito Civil", "description": "Orientação em contratos, responsabilidades, relações de consumo e questões patrimoniais.", "href": "#contato" },
               { "icon": "briefcase", "title": "Direito Empresarial", "description": "Apoio jurídico para decisões, contratos e relações que fazem parte da atividade empresarial.", "href": "#contato" },
@@ -85,8 +85,8 @@
           "visible": true,
           "props": {
             "eyebrow": "Nosso compromisso",
-            "title": "Uma relação jurídica baseada em confiança",
-            "subtitle": "Cada etapa é conduzida com critério, transparência e atenção ao que realmente importa para você.",
+            "title": "Como o escritório conduz cada atendimento",
+            "subtitle": "A análise considera as informações e os documentos apresentados em cada situação.",
             "items": [
               { "icon": "users", "title": "Atendimento personalizado", "description": "Escuta e orientação alinhadas ao contexto de cada cliente." },
               { "icon": "search", "title": "Análise criteriosa", "description": "Avaliação responsável das informações e dos caminhos possíveis." },
@@ -115,12 +115,12 @@
           "visible": true,
           "props": {
             "eyebrow": "Conteúdos jurídicos",
-            "title": "Informação para decisões mais conscientes",
-            "subtitle": "Materiais informativos para aproximar temas jurídicos do dia a dia.",
+            "title": "Leituras sobre temas jurídicos",
+            "subtitle": "Textos informativos sobre contratos, relações empresariais e documentos.",
             "articles": [
-              { "category": "Direito Civil", "title": "O que observar antes de assinar um contrato?", "summary": "Pontos de atenção para compreender obrigações, prazos e responsabilidades em um contrato.", "imageId": "asset:artigo-contratos-substituir.png", "href": "#contato", "ctaLabel": "Leia mais" },
-              { "category": "Direito Empresarial", "title": "Organização jurídica também faz parte do planejamento", "summary": "Como a revisão periódica de documentos pode apoiar decisões empresariais mais informadas.", "imageId": "asset:artigo-empresarial-substituir.png", "href": "#contato", "ctaLabel": "Leia mais" },
-              { "category": "Família e Sucessões", "title": "Documentos importantes em uma conversa jurídica", "summary": "Uma preparação inicial ajuda a tornar o atendimento mais claro e produtivo.", "imageId": "asset:artigo-familia-substituir.png", "href": "#contato", "ctaLabel": "Leia mais" }
+              { "category": "Direito Civil", "title": "O que observar antes de assinar um contrato?", "summary": "Pontos de atenção para compreender obrigações, prazos e responsabilidades em um contrato.", "imageId": "asset:artigo-contratos-substituir.png", "href": "#contato", "ctaLabel": "Converse sobre o tema" },
+              { "category": "Direito Empresarial", "title": "Organização jurídica também faz parte do planejamento", "summary": "Como a revisão periódica de documentos pode apoiar decisões empresariais mais informadas.", "imageId": "asset:artigo-empresarial-substituir.png", "href": "#contato", "ctaLabel": "Converse sobre o tema" },
+              { "category": "Família e Sucessões", "title": "Documentos importantes em uma conversa jurídica", "summary": "Uma preparação inicial ajuda a tornar o atendimento mais claro e produtivo.", "imageId": "asset:artigo-familia-substituir.png", "href": "#contato", "ctaLabel": "Converse sobre o tema" }
             ],
             "disclaimer": "Conteúdo de caráter informativo. A análise jurídica depende das circunstâncias de cada caso."
           }
