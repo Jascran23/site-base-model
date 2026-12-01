@@ -16,8 +16,9 @@ import { Settings } from './admin/pages/Settings';
 import { Seo } from './admin/pages/Seo';
 import { Forms } from './admin/pages/Forms';
 import { PublicNotFound, PublicPage, type PublicPageData } from './public/PublicPage';
+import { LegalPolicyPage } from './public/LegalPolicyPage';
 
-export type InitialPublicRender = {kind:'page';data:PublicPageData}|{kind:'not-found'}|null;
+export type InitialPublicRender = {kind:'page';data:PublicPageData}|{kind:'legal';policy:'privacy'|'cookies';site:PublicPageData['site']}|{kind:'not-found'}|null;
 
 function PublicRoute({initial,home=false}:{initial:InitialPublicRender;home?:boolean}){
   const {slug}=useParams();const matches=initial?.kind==='not-found'||initial?.kind==='page'&&(home?initial.data.page.is_home===1:initial.data.page.slug===slug);
@@ -33,9 +34,19 @@ function PublicRoute({initial,home=false}:{initial:InitialPublicRender;home?:boo
   return <PublicNotFound/>;
 }
 
+function LegalRoute({initial,policy}:{initial:InitialPublicRender;policy:'privacy'|'cookies'}){
+  const initialSite=initial?.kind==='legal'&&initial.policy===policy?initial.site:null;
+  const [site,setSite]=useState<PublicPageData['site']|null>(initialSite);
+  useEffect(()=>{if(initialSite)return;let active=true;api<PublicPageData['site']>('/public/site').then((data)=>{if(active)setSite(data);}).catch(()=>{if(active)setSite(null);});return()=>{active=false;};},[initialSite]);
+  if(!site)return <main className="p-8">Carregando documento…</main>;
+  return <LegalPolicyPage site={site} kind={policy}/>;
+}
+
 export function AppRoutes({initialPublicRender=null}:{initialPublicRender?:InitialPublicRender}){
   return <AuthProvider><Routes>
     <Route path="/" element={<PublicRoute initial={initialPublicRender} home/>}/>
+    <Route path="/privacidade" element={<LegalRoute initial={initialPublicRender} policy="privacy"/>}/>
+    <Route path="/cookies" element={<LegalRoute initial={initialPublicRender} policy="cookies"/>}/>
     <Route path="/admin/login" element={<Login/>}/>
     <Route path="/admin" element={<AdminLayout/>}>
       <Route index element={<Dashboard/>}/><Route path="paginas" element={<Pages/>}/><Route path="paginas/:id" element={<PageSettings/>}/>

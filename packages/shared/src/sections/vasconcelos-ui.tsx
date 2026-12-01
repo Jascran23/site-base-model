@@ -38,7 +38,7 @@ export function LegalContactForm({ form, consentText, submitLabel, sendingLabel,
     const fields = Object.fromEntries(activeForm.fields.map((field) => [field.name, String(values.get(field.name) ?? '')]));
     try {
       const response = await fetch(`/api/public/forms/${activeForm.id}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fields, consent: values.get('consent') === 'on', website: String(values.get('website') ?? '') }) });
+        body: JSON.stringify({ fields, consent: values.get('consent') === 'on', consentText, website: String(values.get('website') ?? '') }) });
       const result = await response.json() as { message?: string; error?: string };
       if (!response.ok) throw new Error(result.error || 'Não foi possível enviar sua mensagem.');
       setMessage(result.message || activeForm.successMessage); setDone(true); element.reset();

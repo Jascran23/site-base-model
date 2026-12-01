@@ -9,6 +9,7 @@ import { formsAdminRouter, publicFormsRouter } from '../src/modules/forms/forms.
 import { usersRouter } from '../src/modules/users/users.routes.js';
 import { mediaRouter } from '../src/modules/media/media.routes.js';
 import { pagesRouter } from '../src/modules/pages/pages.routes.js';
+import { trackingAdminRouter } from '../src/modules/tracking/tracking.routes.js';
 
 function createApp(auth?: AuthContext) {
   const app = express();
@@ -21,6 +22,7 @@ function createApp(auth?: AuthContext) {
   app.use('/api/forms', formsAdminRouter);
   app.use('/api/media', mediaRouter);
   app.use('/api/pages', pagesRouter);
+  app.use('/api/tracking', trackingAdminRouter);
   app.use(errorHandler);
   return app;
 }
@@ -62,6 +64,18 @@ describe('API: autenticação, permissões e validação', () => {
 
   it('nega publicação sem sessão antes de acessar o banco', async () => {
     expect((await request(createApp()).post('/api/pages/1/publish').send({})).status).toBe(401);
+  });
+
+  it('negar configuração do rastreamento para cliente sem modules.manage', async () => {
+    expect((await request(createApp()).get('/api/tracking/settings')).status).toBe(401);
+    expect((await request(createApp(client)).get('/api/tracking/settings')).status).toBe(403);
+  });
+
+  it('exige as duas permissões para buscar mensagens de um titular', async () => {
+    const withForms: AuthContext = { ...client, permissions: new Set(['forms.view']) };
+    const withPrivacy: AuthContext = { ...client, permissions: new Set(['privacy.manage']) };
+    expect((await request(createApp(withForms)).get('/api/forms/inbox/subject?email=pessoa%40example.com')).status).toBe(403);
+    expect((await request(createApp(withPrivacy)).get('/api/forms/inbox/subject?email=pessoa%40example.com')).status).toBe(403);
   });
 
   it('exige CSRF em escrita autenticada e aceita o token da sessão', async () => {

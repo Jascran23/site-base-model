@@ -53,3 +53,7 @@ Veja `docs/INSTALACAO.md`. Resumo: `cp .env.example .env` → editar → `npm in
 
 ## Etapa 10 e operação
 Rode `npm run test`, `npm run build` e `npm run verify:clean`. Para expurgar mensagens conforme a retenção configurada pelo master, agende `npm run purge:submissions`. Backup/restore, cron, PM2, Nginx e checklist de go-live estão em [docs/OPERACAO.md](docs/OPERACAO.md). A restauração real em MySQL vazio deve ser ensaiada no ambiente de implantação antes de publicar.
+
+## Privacidade e rastreamento
+
+O módulo `tracking` começa desligado e só o master pode ativá-lo. Google Analytics 4 e Meta Pixel usam IDs validados; scripts oficiais só carregam no navegador após consentimento explícito por categoria, e nunca são incluídos no HTML do SSR. As páginas `/privacidade` e `/cookies` são modelos para revisão jurídica. O job diário e `npm run purge:submissions` aplicam a retenção configurada a mensagens, logs de consentimento e auditoria. Solicitações do titular exigem `forms.view` e `privacy.manage`.

@@ -55,3 +55,8 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 
 ## Estado atual
 Etapas 1 a 9 implementadas; Etapa 10 implementa hardening, suíte automatizada e operação. Antes do typecheck/build da API, gere o registry compilado com `npm run build:section-registry -w apps/api`; os comandos `dev:api`, `dev:web`, `seed` e `build` fazem isso automaticamente. Backup/restauração deve ser ensaiado em banco descartável antes do go-live; veja `docs/OPERACAO.md`.
+
+## Privacidade e rastreamento
+- O módulo `tracking` começa desligado e só o master pode ativá-lo (`modules.manage`, `masterOnly`). Nunca injete scripts de analytics/marketing no SSR; scripts oficiais só podem carregar após consentimento explícito por categoria. Não envie dados pessoais a rastreadores.
+- Solicitações de titular exigem simultaneamente `forms.view` e `privacy.manage`; exportação/exclusão deve chamar `audit()`. A retenção configurada é aplicada pelo job diário e por `npm run purge:submissions`.
+- `/privacidade` e `/cookies` são modelos e precisam ser identificados como pendentes de revisão jurídica.

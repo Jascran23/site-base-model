@@ -246,3 +246,7 @@ As seções custom passaram a incluir campos rich text. O PUT e o importador apl
 A instalação pode importar páginas e imagens por `npm run import:site -- --dir site-import/<nome> [--dry-run] [--publish]`. O manifesto é validado com Zod; cada props passa pelo schema da seção no registry; imagens são resolvidas somente em slots declarados como imagem e enviadas ao serviço compartilhado de mídia. SHA-256 deduplica os assets. Páginas são atualizadas por slug, com rascunho idempotente; a publicação requer a flag global e `publish: true` no manifesto. As gravações usam transação e limpam os arquivos gerados no rollback. A pasta `site-import/` pode ser versionada; não existe script `verify:clean` nesta versão.
 
 Referência operacional e exemplo: `docs/IMPORTAR-SITE.md`.
+
+## Privacidade e rastreamento (módulo adicional)
+
+Implementado em `apps/api/src/modules/tracking`, desligado por padrão e master-only (`modules.manage`). As categorias analytics e marketing têm consentimentos separados; o SSR não injeta scripts de rastreamento. As rotas de direitos do titular exigem `forms.view` + `privacy.manage`, registram auditoria em exportação/exclusão e operam sobre mensagens por e-mail. O job diário compartilha a rotina de `npm run purge:submissions` para remover mensagens, logs de consentimento e auditoria vencidos. `/privacidade` e `/cookies` são modelos preenchidos com as configurações locais, identificados como pendentes de revisão jurídica. A migration `004_privacy_tracking.sql` e o seed precisam ser aplicados em cada instalação antes da validação funcional.

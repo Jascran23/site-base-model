@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, createHash } from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
@@ -30,13 +30,14 @@ publicFormsRouter.get('/:id',asyncHandler(async(req,res)=>{
 }));
 
 publicFormsRouter.post('/:id/submit',submitLimiter,asyncHandler(async(req,res)=>{
-  const id=idSchema.parse(req.params.id);const body=z.object({fields:z.record(z.string(),z.unknown()),consent:z.literal(true),website:z.string().max(500).default('')}).strict().parse(req.body);
+  const id=idSchema.parse(req.params.id);const body=z.object({fields:z.record(z.string(),z.unknown()),consent:z.literal(true),consentText:z.string().trim().min(1).max(1000),website:z.string().max(500).default('')}).strict().parse(req.body);
   const [rows]=await pool.query<RowDataPacket[]>('SELECT id,fields,success_message,error_message FROM form_definitions WHERE id=?',[id]);
   if(!rows[0])throw new HttpError(404,'Formulário não encontrado.');
   const fields=parseStoredFields(rows[0].fields);const data=makeSubmissionSchema(fields).parse(body.fields);
   if(body.website.trim())return res.status(200).json({ok:true,message:String(rows[0].success_message)});
   const ipHash=createHmac('sha256',env.SESSION_SECRET).update(req.ip||'unknown').digest('hex');
-  await pool.query<ResultSetHeader>('INSERT INTO form_submissions (form_id,data,consent_given,ip_hash) VALUES (?,?,1,?)',[id,JSON.stringify(data),ipHash]);
+  const consentVersion=createHash('sha256').update(body.consentText).digest('hex');
+  await pool.query<ResultSetHeader>('INSERT INTO form_submissions (form_id,data,consent_given,consent_text,consent_version,ip_hash) VALUES (?,?,1,?,?,?)',[id,JSON.stringify(data),body.consentText,consentVersion,ipHash]);
   res.status(201).json({ok:true,message:String(rows[0].success_message)});
 }));
 
@@ -44,15 +45,34 @@ formsAdminRouter.get('/inbox',requirePermission('forms.view'),asyncHandler(async
   const query=z.object({formId:z.coerce.number().int().positive().optional(),page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(30)}).parse(req.query);
   const condition=query.formId?'WHERE s.form_id=?':'';const params=query.formId?[query.formId]:[];
   const [[count]] = await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS total FROM form_submissions s ${condition}`,params);
-  const [rows]=await pool.query<RowDataPacket[]>(`SELECT s.id,s.form_id,s.data,s.consent_given,s.created_at,f.name AS form_name FROM form_submissions s JOIN form_definitions f ON f.id=s.form_id ${condition} ORDER BY s.created_at DESC,s.id DESC LIMIT ? OFFSET ?`,[...params,query.limit,(query.page-1)*query.limit]);
+  const [rows]=await pool.query<RowDataPacket[]>(`SELECT s.id,s.form_id,s.data,s.consent_given,s.consent_text,s.consent_version,s.created_at,f.name AS form_name FROM form_submissions s JOIN form_definitions f ON f.id=s.form_id ${condition} ORDER BY s.created_at DESC,s.id DESC LIMIT ? OFFSET ?`,[...params,query.limit,(query.page-1)*query.limit]);
   res.json({items:rows.map((row)=>({...row,id:Number(row.id),form_id:Number(row.form_id),data:parseStoredJson(row.data),consent_given:Boolean(row.consent_given)})),pagination:{page:query.page,limit:query.limit,total:Number(count.total),pages:Math.ceil(Number(count.total)/query.limit)}});
 }));
 
 formsAdminRouter.get('/inbox/export.csv',requirePermission('forms.view'),asyncHandler(async(_req,res)=>{
-  const [rows]=await pool.query<RowDataPacket[]>('SELECT s.id,s.form_id,s.data,s.consent_given,s.created_at,f.name AS form_name FROM form_submissions s JOIN form_definitions f ON f.id=s.form_id ORDER BY s.created_at DESC,s.id DESC LIMIT 10000');
+  const [rows]=await pool.query<RowDataPacket[]>('SELECT s.id,s.form_id,s.data,s.consent_given,s.consent_text,s.consent_version,s.created_at,f.name AS form_name FROM form_submissions s JOIN form_definitions f ON f.id=s.form_id ORDER BY s.created_at DESC,s.id DESC LIMIT 10000');
   const quote=(value:unknown)=>`"${String(value??'').replace(/[\r\n]+/g,' ').replace(/"/g,'""')}"`;
-  const lines=[['id','formulario','dados','consentimento','criado_em'].map(quote).join(','),...rows.map((row)=>[row.id,row.form_name,JSON.stringify(parseStoredJson(row.data)),row.consent_given?'sim':'não',row.created_at].map(quote).join(','))];
+  const lines=[['id','formulario','dados','consentimento','texto_consentimento','versao_consentimento','criado_em'].map(quote).join(','),...rows.map((row)=>[row.id,row.form_name,JSON.stringify(parseStoredJson(row.data)),row.consent_given?'sim':'não',row.consent_text,row.consent_version,row.created_at].map(quote).join(','))];
   res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="mensagens.csv"');res.send(`\uFEFF${lines.join('\r\n')}`);
+}));
+
+const rightsEmailSchema=z.string().trim().email().max(190).transform((value)=>value.toLowerCase());
+async function submissionsByEmail(email:string){
+  const [rows]=await pool.query<RowDataPacket[]>("SELECT s.id,s.form_id,s.data,s.consent_given,s.consent_text,s.consent_version,s.created_at,f.name AS form_name FROM form_submissions s JOIN form_definitions f ON f.id=s.form_id WHERE JSON_SEARCH(s.data,'one',?) IS NOT NULL ORDER BY s.created_at DESC,s.id DESC LIMIT 1000",[email]);
+  return rows.map((row)=>({...row,id:Number(row.id),form_id:Number(row.form_id),data:parseStoredJson(row.data),consent_given:Boolean(row.consent_given)}));
+}
+formsAdminRouter.get('/inbox/subject',requirePermission('forms.view','privacy.manage'),asyncHandler(async(req,res)=>{
+  const email=rightsEmailSchema.parse(req.query.email);res.json({items:await submissionsByEmail(email)});
+}));
+formsAdminRouter.get('/inbox/subject/export.json',requirePermission('forms.view','privacy.manage'),asyncHandler(async(req,res)=>{
+  const email=rightsEmailSchema.parse(req.query.email);const items=await submissionsByEmail(email);const emailHash=createHmac('sha256',env.SESSION_SECRET).update(email).digest('hex');
+  await audit(req,'privacy.submissions.export','form_submission',undefined,{emailHash,count:items.length});
+  res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="dados-do-titular.json"');res.json({email,items});
+}));
+formsAdminRouter.delete('/inbox/subject',requirePermission('forms.view','privacy.manage'),asyncHandler(async(req,res)=>{
+  const email=rightsEmailSchema.parse(req.query.email);const emailHash=createHmac('sha256',env.SESSION_SECRET).update(email).digest('hex');
+  const [result]=await pool.query<ResultSetHeader>("DELETE FROM form_submissions WHERE JSON_SEARCH(data,'one',?) IS NOT NULL",[email]);
+  await audit(req,'privacy.submissions.delete','form_submission',undefined,{emailHash,count:result.affectedRows});res.json({ok:true,deleted:result.affectedRows});
 }));
 
 formsAdminRouter.delete('/inbox/:id',requirePermission('forms.manage'),asyncHandler(async(req,res)=>{

@@ -5,7 +5,7 @@ import { HttpError } from '../../lib/errors.js';
 import { pageDraftSchema, sectionRegistry, type PageDraft } from '@cms/shared/section-registry';
 import type { FieldDescriptor } from '@cms/shared';
 
-const RESERVED_SLUGS = new Set(['admin', 'api', 'uploads', 'sitemap.xml', 'robots.txt', 'sitemapxml', 'robotstxt']);
+const RESERVED_SLUGS = new Set(['admin', 'api', 'uploads', 'sitemap.xml', 'robots.txt', 'sitemapxml', 'robotstxt', 'privacidade', 'cookies']);
 const previewPayloadSchema = z.object({ pageId: z.number().int().positive(), versionId: z.number().int().positive(), exp: z.number().int().positive() }).strict();
 export type PreviewPayload = z.infer<typeof previewPayloadSchema>;
 

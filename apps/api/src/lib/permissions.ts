@@ -17,11 +17,13 @@ export const PERMISSIONS: PermissionDef[] = [
   { key: 'seo.edit', label: 'Editar SEO', group: 'SEO' },
   { key: 'settings.business', label: 'Atualizar informações comerciais', group: 'Configurações' },
   { key: 'forms.view', label: 'Ver mensagens recebidas', group: 'Formulários' },
+  { key: 'privacy.manage', label: 'Atender solicitações de privacidade', group: 'Privacidade' },
   // Somente o desenvolvedor master (não podem ser concedidas):
   { key: 'users.manage', label: 'Gerenciar usuários e permissões', group: 'Sistema', masterOnly: true },
   { key: 'templates.manage', label: 'Gerenciar modelos', group: 'Sistema', masterOnly: true },
   { key: 'forms.manage', label: 'Gerenciar formulários e mensagens', group: 'Sistema', masterOnly: true },
   { key: 'settings.technical', label: 'Parâmetros técnicos', group: 'Sistema', masterOnly: true },
+  { key: 'modules.manage', label: 'Ativar e configurar módulos', group: 'Sistema', masterOnly: true },
   { key: 'audit.view', label: 'Ver histórico de alterações', group: 'Sistema', masterOnly: true },
 ];
 

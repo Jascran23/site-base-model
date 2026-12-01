@@ -7,10 +7,10 @@ import type { ThemeTokens } from '@cms/shared';
 import { themeToCssVars } from '@cms/shared';
 import { env, ROOT_DIR } from './config/env.js';
 import { HttpError } from './lib/errors.js';
-import { getPreviewPage, getPublishedPage, type PublicPageData } from './modules/public/public.service.js';
+import { getPreviewPage, getPublishedPage, getPublicSite, type PublicPageData, type PublicSiteData } from './modules/public/public.service.js';
 import { verifyPreviewToken } from './modules/pages/pages.service.js';
 
-type InitialRender = { kind:'page'; data:PublicPageData } | { kind:'not-found' };
+type InitialRender = { kind:'page'; data:PublicPageData } | { kind:'legal'; policy:'privacy'|'cookies'; site:PublicSiteData } | { kind:'not-found' };
 type RenderModule = { render: (url:string,initial:InitialRender)=>string };
 type ViteManifestEntry = { file:string; isEntry?:boolean; css?:string[]; imports?:string[] };
 const webRoot=path.join(ROOT_DIR,'apps','web');
@@ -27,6 +27,10 @@ function manifestAssetTags(manifest:Record<string,ViteManifestEntry>){
 }
 function headMarkup(initial:InitialRender,preview=false){
   if(initial.kind==='not-found')return '<title>Página não encontrada</title><meta name="robots" content="noindex">';
+  if(initial.kind==='legal'){
+    const title=initial.policy==='privacy'?'Política de Privacidade':'Política de Cookies';const name=typeof initial.site.business.name==='string'?initial.site.business.name:'';const slug=initial.policy==='privacy'?'privacidade':'cookies';
+    return `<title>${escapeHtml(title)}${name?` · ${escapeHtml(name)}`:''}</title><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="${escapeHtml(`${env.SITE_URL.replace(/\/$/,'')}/${slug}`)}">`;
+  }
   const {page,site}=initial.data;const title=page.seo_title||page.title;const description=page.seo_description||'';
   const vars=Object.entries(themeToCssVars(site.theme as ThemeTokens)).map(([name,value])=>`${name}:${value}`).join(';');
   const base=env.SITE_URL.replace(/\/$/,'');const canonical=page.seo_canonical||`${base}${page.is_home?'':`/${page.slug}`}`;
@@ -78,6 +82,12 @@ export async function installPublicRendering(app:Express){
   app.get('/preview/:token',async(req,res,next)=>{
     try{const token=zToken(req.params.token);const payload=verifyPreviewToken(token);const data=await getPreviewPage(payload.pageId,payload.versionId);await sendRendered(req,res,next,{kind:'page',data},200);}
     catch(error){if(error instanceof HttpError){res.status(error.status).type('html').send(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Preview indisponível</title><body><main><h1>Preview indisponível</h1><p>${escapeHtml(error.message)}</p></main></body></html>`);return;}next(error);}
+  });
+  app.get('/privacidade',async(req,res,next)=>{
+    try{await sendRendered(req,res,next,{kind:'legal',policy:'privacy',site:await getPublicSite()});}catch(error){next(error);}
+  });
+  app.get('/cookies',async(req,res,next)=>{
+    try{await sendRendered(req,res,next,{kind:'legal',policy:'cookies',site:await getPublicSite()});}catch(error){next(error);}
   });
   app.get(['/', '/:slug'],async(req,res,next)=>{
     try{
