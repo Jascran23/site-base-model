@@ -8,6 +8,10 @@ O servidor usa `PORT` se fornecido pela hospedagem e, caso contrário, `API_PORT
 
 Para hospedagens sem terminal, `AUTO_MIGRATE=true` aplica migrations pendentes na inicialização e usa `GET_LOCK` para serializar instâncias. `BOOTSTRAP_MASTER=true` cria a conta indicada no `.env` somente quando ainda não existe master. Ambos começam desligados; desative `AUTO_MIGRATE` após as migrations e remova `BOOTSTRAP_MASTER`, `MASTER_NAME`, `MASTER_EMAIL` e `MASTER_PASSWORD` depois do primeiro início, conforme os avisos do log.
 
+## Instalação das dependências em produção
+
+Mantenha as dependências de desenvolvimento durante o build: Vite, TypeScript e as ferramentas de registry são necessárias para compilar. Em hospedagem Linux com o `package-lock.json` enviado, use `npm ci --include=dev` e depois `npm run build`, com `NODE_ENV=production` definido no ambiente da hospedagem. Se precisar instalar via npm em vez de usar o lockfile, `NODE_ENV=production npm install --include=dev && npm run build` também foi verificado.
+
 ## Backup
 
 Em Linux, configure no ambiente do serviço `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` e, opcionalmente, `BACKUP_DIR`, `UPLOADS_DIR` e `BACKUP_RETENTION_DAYS` (padrão: 30 dias). Execute:
