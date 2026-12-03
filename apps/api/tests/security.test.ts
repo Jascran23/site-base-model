@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { AuthContext } from '../src/middleware/auth.js';
@@ -6,6 +7,7 @@ import { csrfProtection } from '../src/middleware/auth.js';
 import { errorHandler } from '../src/middleware/error.js';
 import { assertSqlModeSupported } from '../src/db/sql-mode.js';
 import { resolveServerBinding } from '../src/config/server-binding.js';
+import { isPathInsideDirectory } from '../src/lib/storage-check.js';
 import { authRouter, loginLimiter } from '../src/modules/auth/auth.routes.js';
 import { formsAdminRouter, publicFormsRouter, submitLimiter } from '../src/modules/forms/forms.routes.js';
 import { usersRouter } from '../src/modules/users/users.routes.js';
@@ -47,6 +49,12 @@ describe('API: autenticação, permissões e validação', () => {
     expect(resolveServerBinding({ PORT: 8080, API_PORT: 3001, HOST: '0.0.0.0', NODE_ENV: 'production' }))
       .toEqual({ PORT: 8080, HOST: '0.0.0.0' });
     expect(resolveServerBinding({ API_PORT: 3001, NODE_ENV: 'development' }).HOST).toBe('0.0.0.0');
+  });
+
+  it('identifica STORAGE_DIR dentro ou fora da pasta do aplicativo', () => {
+    const appDir = path.resolve('test-app');
+    expect(isPathInsideDirectory(appDir, path.join(appDir, 'storage', 'uploads'))).toBe(true);
+    expect(isPathInsideDirectory(appDir, path.resolve('test-data', 'uploads'))).toBe(false);
   });
 
   it('rejeita login com propriedades extras ou campos ausentes antes de consultar o banco', async () => {

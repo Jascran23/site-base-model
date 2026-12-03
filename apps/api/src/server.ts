@@ -1,8 +1,18 @@
-import { env } from './config/env.js';
+import { env, ROOT_DIR } from './config/env.js';
 import { createApp } from './app.js';
 import { pool, verifyDatabaseSqlMode } from './db/pool.js';
 import { runAutoMigrations } from './db/auto-migrate.js';
 import { ensureMasterFromEnvironment } from './scripts/master-bootstrap.js';
+import { validateProductionStorage } from './lib/storage-check.js';
+
+if (env.isProd) {
+  try {
+    await validateProductionStorage(env.storageDir, ROOT_DIR);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : 'O diretório STORAGE_DIR não está disponível.');
+    process.exit(1);
+  }
+}
 
 try {
   await verifyDatabaseSqlMode();
