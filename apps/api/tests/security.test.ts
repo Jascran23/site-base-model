@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { AuthContext } from '../src/middleware/auth.js';
 import { csrfProtection } from '../src/middleware/auth.js';
 import { errorHandler } from '../src/middleware/error.js';
+import { assertSqlModeSupported } from '../src/db/sql-mode.js';
 import { authRouter, loginLimiter } from '../src/modules/auth/auth.routes.js';
 import { formsAdminRouter, publicFormsRouter, submitLimiter } from '../src/modules/forms/forms.routes.js';
 import { usersRouter } from '../src/modules/users/users.routes.js';
@@ -32,6 +33,13 @@ const client: AuthContext = { sessionId: 'session-id', csrfToken: 'a'.repeat(64)
 const master: AuthContext = { ...client, user: { ...client.user, id: 1, role: 'master' }, permissions: new Set(['*']) };
 
 describe('API: autenticação, permissões e validação', () => {
+  it('recusa NO_BACKSLASH_ESCAPES em produção e só avisa fora dela', () => {
+    expect(() => assertSqlModeSupported('STRICT_TRANS_TABLES,NO_BACKSLASH_ESCAPES', true))
+      .toThrow(/NO_BACKSLASH_ESCAPES.*não é suportado/i);
+    expect(() => assertSqlModeSupported('STRICT_TRANS_TABLES', true)).not.toThrow();
+    expect(() => assertSqlModeSupported('NO_BACKSLASH_ESCAPES', false)).not.toThrow();
+  });
+
   it('rejeita login com propriedades extras ou campos ausentes antes de consultar o banco', async () => {
     const app = createApp();
     expect((await request(app).post('/api/auth/login').send({ email: 'a@example.com' })).status).toBe(400);
