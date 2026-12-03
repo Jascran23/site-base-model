@@ -12,6 +12,8 @@ const schema = z.object({
   SITE_URL: z.string().url().default('http://localhost:3001'),
   API_PORT: z.coerce.number().default(3001),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  AUTO_MIGRATE: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  BOOTSTRAP_MASTER: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   DB_HOST: z.string().default('127.0.0.1'),
   DB_PORT: z.coerce.number().default(3306),
   DB_USER: z.string().min(1),
