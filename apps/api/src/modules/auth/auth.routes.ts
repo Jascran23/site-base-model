@@ -13,7 +13,7 @@ import { hashPassword, passwordSchema } from '../../lib/password.js';
 
 export const authRouter = Router();
 
-const loginLimiter = rateLimit({
+export const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Muitas tentativas. Aguarde alguns minutos.' },
 });
