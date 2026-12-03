@@ -250,3 +250,7 @@ Referência operacional e exemplo: `docs/IMPORTAR-SITE.md`.
 ## Privacidade e rastreamento (módulo adicional)
 
 Implementado em `apps/api/src/modules/tracking`, desligado por padrão e master-only (`modules.manage`). As categorias analytics e marketing têm consentimentos separados; o SSR não injeta scripts de rastreamento. As rotas de direitos do titular exigem `forms.view` + `privacy.manage`, registram auditoria em exportação/exclusão e operam sobre mensagens por e-mail. O job diário compartilha a rotina de `npm run purge:submissions` para remover mensagens, logs de consentimento e auditoria vencidos. `/privacidade` e `/cookies` são modelos preenchidos com as configurações locais, identificados como pendentes de revisão jurídica. A migration `004_privacy_tracking.sql` e o seed precisam ser aplicados em cada instalação antes da validação funcional.
+
+## Registro de andamento — preparação para hospedagem Node compartilhada (2026-12-02)
+
+Foram adicionados comandos de produção que executam JavaScript compilado, cópia das migrations SQL no build, automações opcionais de migration/bootstrap, configuração `PORT`/`HOST`, validação de `STORAGE_DIR` e `npm run smoke:prod`. Os itens estão detalhados em `docs/DEPLOY-HOSPEDAGEM.md`. Os commits desta entrega são separados por item. Typecheck API/web, build, 18 testes e verify:clean passaram. O smoke test foi exercitado com respostas simuladas; sua execução contra o domínio real depende da URL e das credenciais da instalação de destino.
