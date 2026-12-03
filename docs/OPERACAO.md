@@ -14,6 +14,10 @@ Para hospedagens sem terminal, `AUTO_MIGRATE=true` aplica migrations pendentes n
 
 Mantenha as dependências de desenvolvimento durante o build: Vite, TypeScript e as ferramentas de registry são necessárias para compilar. Em hospedagem Linux com o `package-lock.json` enviado, use `npm ci --include=dev` e depois `npm run build`, com `NODE_ENV=production` definido no ambiente da hospedagem. Se precisar instalar via npm em vez de usar o lockfile, `NODE_ENV=production npm install --include=dev && npm run build` também foi verificado.
 
+## Smoke test após o deploy
+
+Defina `SMOKE_LOGIN_EMAIL` e `SMOKE_LOGIN_PASSWORD` para uma conta de teste válida e execute `npm run smoke:prod -- --url https://dominio`. O comando requer HTTPS e verifica os endpoints públicos, caminhos privados, headers de segurança e cookie `sid` com `Secure`; ele não imprime as credenciais. Prefira uma conta própria de smoke test e não use uma senha no argumento do comando.
+
 ## Backup
 
 Em Linux, configure no ambiente do serviço `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` e, opcionalmente, `BACKUP_DIR`, `UPLOADS_DIR` e `BACKUP_RETENTION_DAYS` (padrão: 30 dias). Execute:

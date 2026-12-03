@@ -17,6 +17,7 @@
     "test": "npm run test -w apps/api",
     "verify:clean": "node scripts/verify-clean.mjs",
     "purge:submissions": "npm run purge:submissions -w apps/api",
-    "test:backup": "bash scripts/test-backup-restore.sh"
+    "test:backup": "bash scripts/test-backup-restore.sh",
+    "smoke:prod": "node scripts/smoke-prod.mjs"
   }
 }
