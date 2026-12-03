@@ -8,6 +8,7 @@ import { errorHandler } from '../src/middleware/error.js';
 import { assertSqlModeSupported } from '../src/db/sql-mode.js';
 import { resolveServerBinding } from '../src/config/server-binding.js';
 import { isPathInsideDirectory } from '../src/lib/storage-check.js';
+import { validateMasterBootstrapConfig } from '../src/scripts/master-bootstrap.js';
 import { authRouter, loginLimiter } from '../src/modules/auth/auth.routes.js';
 import { formsAdminRouter, publicFormsRouter, submitLimiter } from '../src/modules/forms/forms.routes.js';
 import { usersRouter } from '../src/modules/users/users.routes.js';
@@ -55,6 +56,11 @@ describe('API: autenticação, permissões e validação', () => {
     const appDir = path.resolve('test-app');
     expect(isPathInsideDirectory(appDir, path.join(appDir, 'storage', 'uploads'))).toBe(true);
     expect(isPathInsideDirectory(appDir, path.resolve('test-data', 'uploads'))).toBe(false);
+  });
+
+  it('permite remover as credenciais de bootstrap quando já existe master', () => {
+    expect(validateMasterBootstrapConfig(true, {})).toBeNull();
+    expect(() => validateMasterBootstrapConfig(false, {})).toThrow(/MASTER_EMAIL e MASTER_PASSWORD/);
   });
 
   it('rejeita login com propriedades extras ou campos ausentes antes de consultar o banco', async () => {
