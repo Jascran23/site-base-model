@@ -1,5 +1,9 @@
 # Operação, backup e entrega
 
+## Comandos compilados para produção
+
+Depois de `npm run build`, use `npm run migrate:prod`, `npm run seed:prod` e `npm run install:master:prod`. Esses comandos executam os arquivos JavaScript em `apps/api/dist`; não dependem do `tsx`. O build também copia os arquivos `.sql` para `apps/api/dist/db/migrations`, que é o diretório lido pelo migrador compilado. Configure `.env` antes de executar os comandos.
+
 ## Backup
 
 Em Linux, configure no ambiente do serviço `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` e, opcionalmente, `BACKUP_DIR`, `UPLOADS_DIR` e `BACKUP_RETENTION_DAYS` (padrão: 30 dias). Execute:

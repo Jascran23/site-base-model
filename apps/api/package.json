@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "npm run build:section-registry && tsx watch --exclude ../web/** src/server.ts",
     "build:section-registry": "node ../../scripts/build-section-registry.mjs",
-    "build": "npm run build -w @cms/shared && npm run build:section-registry && tsc -p tsconfig.json",
+    "build": "npm run build -w @cms/shared && npm run build:section-registry && tsc -p tsconfig.json && node scripts/copy-migrations.mjs",
     "start": "node dist/server.js",
     "migrate": "tsx src/db/migrate.ts",
+    "migrate:prod": "node dist/db/migrate.js",
     "seed": "npm run build && node dist/db/seed.js",
+    "seed:prod": "node dist/db/seed.js",
     "install:master": "tsx src/scripts/create-master.ts",
+    "install:master:prod": "node dist/scripts/create-master.js",
     "purge:submissions": "npm run build -w @cms/shared && tsc -p tsconfig.json && node dist/scripts/purge-submissions.js",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "npm run build -w @cms/shared && npm run build:section-registry && tsc --noEmit"
