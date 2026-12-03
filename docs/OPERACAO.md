@@ -4,6 +4,8 @@
 
 Depois de `npm run build`, use `npm run migrate:prod`, `npm run seed:prod` e `npm run install:master:prod`. Esses comandos executam os arquivos JavaScript em `apps/api/dist`; não dependem do `tsx`. O build também copia os arquivos `.sql` para `apps/api/dist/db/migrations`, que é o diretório lido pelo migrador compilado. Configure `.env` antes de executar os comandos.
 
+O servidor usa `PORT` se fornecido pela hospedagem e, caso contrário, `API_PORT`. `HOST` pode ser configurado; o padrão é `127.0.0.1` em produção e `0.0.0.0` fora dela. Configure `HOST=0.0.0.0` somente quando a plataforma precisar acessar diretamente o processo Node.
+
 Para hospedagens sem terminal, `AUTO_MIGRATE=true` aplica migrations pendentes na inicialização e usa `GET_LOCK` para serializar instâncias. `BOOTSTRAP_MASTER=true` cria a conta indicada no `.env` somente quando ainda não existe master. Ambos começam desligados; desative `AUTO_MIGRATE` após as migrations e remova `BOOTSTRAP_MASTER`, `MASTER_NAME`, `MASTER_EMAIL` e `MASTER_PASSWORD` depois do primeiro início, conforme os avisos do log.
 
 ## Backup

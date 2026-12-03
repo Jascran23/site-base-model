@@ -23,6 +23,6 @@ if (env.BOOTSTRAP_MASTER) {
 }
 
 const app = await createApp();
-app.listen(env.API_PORT, () => {
-  console.log(`API + site SSR "${env.PROJECT_NAME}" em http://localhost:${env.API_PORT}`);
+app.listen(env.PORT, env.HOST, () => {
+  console.log(`API + site SSR "${env.PROJECT_NAME}" ouvindo em ${env.HOST}:${env.PORT}`);
 });

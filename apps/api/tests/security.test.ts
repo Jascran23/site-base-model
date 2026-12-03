@@ -5,6 +5,7 @@ import type { AuthContext } from '../src/middleware/auth.js';
 import { csrfProtection } from '../src/middleware/auth.js';
 import { errorHandler } from '../src/middleware/error.js';
 import { assertSqlModeSupported } from '../src/db/sql-mode.js';
+import { resolveServerBinding } from '../src/config/server-binding.js';
 import { authRouter, loginLimiter } from '../src/modules/auth/auth.routes.js';
 import { formsAdminRouter, publicFormsRouter, submitLimiter } from '../src/modules/forms/forms.routes.js';
 import { usersRouter } from '../src/modules/users/users.routes.js';
@@ -38,6 +39,14 @@ describe('API: autenticação, permissões e validação', () => {
       .toThrow(/NO_BACKSLASH_ESCAPES.*não é suportado/i);
     expect(() => assertSqlModeSupported('STRICT_TRANS_TABLES', true)).not.toThrow();
     expect(() => assertSqlModeSupported('NO_BACKSLASH_ESCAPES', false)).not.toThrow();
+  });
+
+  it('prioriza PORT e usa loopback por padrão em produção', () => {
+    expect(resolveServerBinding({ API_PORT: 3001, NODE_ENV: 'production' }))
+      .toEqual({ PORT: 3001, HOST: '127.0.0.1' });
+    expect(resolveServerBinding({ PORT: 8080, API_PORT: 3001, HOST: '0.0.0.0', NODE_ENV: 'production' }))
+      .toEqual({ PORT: 8080, HOST: '0.0.0.0' });
+    expect(resolveServerBinding({ API_PORT: 3001, NODE_ENV: 'development' }).HOST).toBe('0.0.0.0');
   });
 
   it('rejeita login com propriedades extras ou campos ausentes antes de consultar o banco', async () => {
