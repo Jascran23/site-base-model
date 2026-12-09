@@ -68,6 +68,28 @@ npm run start -w apps/api
 
 O comando executa `apps/api/dist/server.js`. Configure o painel para manter o processo ativo e reiniciá-lo após falhas ou reinicializações do servidor. A hospedagem ou o proxy deve encaminhar o domínio HTTPS para a porta `PORT` atribuída. Se a hospedagem não fornecer um proxy local e exigir escuta pública, defina `HOST=0.0.0.0` e restrinja o acesso pela configuração de rede do provedor.
 
+## Teste local em modo production
+
+Para testar o mesmo SSR e os assets compilados usados na hospedagem, use uma base e diretório de uploads de teste (nunca a base nem os uploads do site em produção). Na raiz do projeto, execute:
+
+```powershell
+$env:NODE_ENV='production'
+$env:HOST='127.0.0.1'
+$env:PORT='3002'
+npm run preview:prod
+```
+
+`preview:prod` compila API, painel e SSR, depois inicia `apps/api/dist/server.js` com `NODE_ENV=production`. Em outro terminal, verifique:
+
+```powershell
+curl.exe -i http://127.0.0.1:3002/api/health
+curl.exe -i http://127.0.0.1:3002/
+curl.exe -i http://127.0.0.1:3002/sitemap.xml
+curl.exe -i http://127.0.0.1:3002/robots.txt
+```
+
+Health, Home, sitemap e robots devem responder `200`; a Home deve retornar HTML SSR e os cabeçalhos de segurança. O terminal do servidor deve mostrar que está ouvindo em `127.0.0.1:3002`. Encerre com `Ctrl+C`. Em Linux, a forma equivalente é `NODE_ENV=production HOST=127.0.0.1 PORT=3002 npm run preview:prod`.
+
 ## 7. Rode o smoke test
 
 Crie ou escolha uma conta de teste válida e defina temporariamente `SMOKE_LOGIN_EMAIL` e `SMOKE_LOGIN_PASSWORD` no terminal de deploy. Execute:

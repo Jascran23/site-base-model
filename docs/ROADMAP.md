@@ -254,3 +254,7 @@ Implementado em `apps/api/src/modules/tracking`, desligado por padrão e master-
 ## Registro de andamento — preparação para hospedagem Node compartilhada (2026-12-02)
 
 Foram adicionados comandos de produção que executam JavaScript compilado, cópia das migrations SQL no build, automações opcionais de migration/bootstrap, configuração `PORT`/`HOST`, validação de `STORAGE_DIR` e `npm run smoke:prod`. Os itens estão detalhados em `docs/DEPLOY-HOSPEDAGEM.md`. Os commits desta entrega são separados por item. Typecheck API/web, build, 18 testes e verify:clean passaram. O smoke test foi exercitado com respostas simuladas; sua execução contra o domínio real depende da URL e das credenciais da instalação de destino.
+
+## Registro de andamento — corrigir CI e validar build de produção (2026-12-09)
+
+O workspace da API agora executa `pretest`, que compila `@cms/shared` e gera o registry Vite antes do Vitest; `npm test` passa em checkout sem depender de build prévio. O workflow usa `actions/checkout@v7` e `actions/setup-node@v7`, com runtime das actions atualizado para Node 24 enquanto a matriz da aplicação continua em Node 20. Foi adicionado `npm run preview:prod` para compilar e iniciar o SSR/assets reais sob `NODE_ENV=production`. Testes: 18 passaram; o build terminou. A inicialização de preview local falhou na autenticação do MySQL configurado no `.env`; para validar as rotas em produção local, configure credenciais de uma base descartável/local. Não imprimir nem versionar esse `.env`.

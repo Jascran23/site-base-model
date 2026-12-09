@@ -15,6 +15,7 @@
     "install:master": "tsx src/scripts/create-master.ts",
     "install:master:prod": "node dist/scripts/create-master.js",
     "purge:submissions": "npm run build -w @cms/shared && tsc -p tsconfig.json && node dist/scripts/purge-submissions.js",
+    "pretest": "npm run build -w @cms/shared && npm run build:section-registry",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "npm run build -w @cms/shared && npm run build:section-registry && tsc --noEmit"
   },

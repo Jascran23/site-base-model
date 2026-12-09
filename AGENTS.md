@@ -21,6 +21,7 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - `npm run typecheck -w apps/api` e `-w apps/web`
 - `npm run build`
 - `npm run test` e `npm run verify:clean`
+- `npm run preview:prod` compila e inicia o build real com `NODE_ENV=production`; use uma base e um `STORAGE_DIR` locais de teste.
 - `npm run purge:submissions` aplica a retenção configurada às mensagens dos formulários.
 - Importar conteúdo local: `npm run import:site -- --dir site-import/<nome> [--dry-run] [--publish]` (consulte `docs/IMPORTAR-SITE.md`).
 
