@@ -95,7 +95,9 @@ export async function installPublicRendering(app:Express){
       const data=await getPublishedPage(slug??null);
       if(!data){await sendRendered(req,res,next,{kind:'not-found'},404);return;}
       await sendRendered(req,res,next,{kind:'page',data});
-    }catch(error){next(error);}
+    }catch(error){
+      console.error('Erro na renderização pública:', error);
+      next(error);}
   });
   app.use((req,res,next)=>{
     if(req.method==='GET'&&!req.path.startsWith('/api')&&!req.path.startsWith('/uploads')){next(new HttpError(404,'Página não encontrada.'));return;}
