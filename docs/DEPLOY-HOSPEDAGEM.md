@@ -4,7 +4,7 @@ Este roteiro considera uma instalação independente do CMS, com MySQL próprio 
 
 ## 1. Crie o banco e o usuário
 
-No painel da hospedagem, crie um banco MySQL 8 (ou MariaDB compatível) com charset `utf8mb4` e um usuário exclusivo para esta instalação. Conceda acesso somente a esse banco, com os privilégios necessários para migrations e uso da aplicação (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER` e `INDEX`). Não use `root` nem exponha a porta MySQL à internet. Anote host, porta, nome do banco, usuário e senha.
+No painel da hospedagem, crie um banco MySQL 8 (ou MariaDB compatível) com charset `utf8mb4` e um usuário exclusivo para esta instalação. Conceda acesso somente a esse banco, com os privilégios necessários para migrations e uso da aplicação (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `INDEX` e `REFERENCES`). O privilégio `REFERENCES` é obrigatório para criar as chaves estrangeiras da migration `001`; sem ele, a migration falha no primeiro `FOREIGN KEY` e deixa o banco incompleto. Não use `root` nem exponha a porta MySQL à internet. Anote host, porta, nome do banco, usuário e senha.
 
 Confirme com o suporte da hospedagem que `sql_mode` não contém `NO_BACKSLASH_ESCAPES`. A API consulta `@@sql_mode` na inicialização e recusa iniciar em produção se esse modo estiver ativo.
 
@@ -55,6 +55,8 @@ npm run install:master:prod
 ```
 
 Defina `MASTER_NAME`, `MASTER_EMAIL` e `MASTER_PASSWORD` no ambiente antes de criar a conta. Use uma senha forte e exclusiva. Depois da criação, remova `MASTER_PASSWORD` do painel de variáveis ou do `.env`.
+
+Se `npm run migrate:prod` falhar com `REFERENCES command denied`, conceda o privilégio `REFERENCES` ao usuário do banco e tente de novo. As migrations não são idempotentes: se a `001` parou no meio, remova as tabelas parciais (ou recrie o banco, quando ainda não houver dados) antes de repetir. O sintoma de banco incompleto em produção é o log `Falha na limpeza automática de dados vencidos` seguido de `{"error":"Erro interno."}` em todas as páginas.
 
 Se não houver terminal no servidor, a alternativa opcional é definir `AUTO_MIGRATE=true` e/ou `BOOTSTRAP_MASTER=true` no painel. `AUTO_MIGRATE` aplica migrations pendentes na inicialização usando `GET_LOCK` para serializar instâncias. `BOOTSTRAP_MASTER` só cria a conta quando ainda não existe master. Ambos são `false` por padrão. Essas flags não executam o seed: rode `npm run seed:prod` de uma estação administrativa com acesso ao banco ou use a ferramenta de comando único oferecida pela hospedagem. Após a primeira inicialização, desative `AUTO_MIGRATE` e remova `BOOTSTRAP_MASTER`, `MASTER_NAME`, `MASTER_EMAIL` e `MASTER_PASSWORD`; os avisos aparecem no log. Não mantenha o bootstrap habilitado depois da instalação.
 
