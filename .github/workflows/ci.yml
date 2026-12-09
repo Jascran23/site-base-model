@@ -28,8 +28,8 @@ jobs:
       DB_NAME: cms_test
       SESSION_SECRET: ci-test-session-secret-do-not-use-in-production-000000000000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm

@@ -7,13 +7,18 @@
     "dev:api": "npm run build -w @cms/shared && npm run dev -w apps/api",
     "dev:web": "npm run build -w @cms/shared && npm run build:section-registry -w apps/api && npm run dev -w apps/web",
     "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "preview:prod": "npm run build && npm run start -w apps/api",
     "setup": "npm run migrate -w apps/api && npm run seed -w apps/api && npm run install:master -w apps/api",
     "migrate": "npm run migrate -w apps/api",
+    "migrate:prod": "npm run migrate:prod -w apps/api",
     "seed": "npm run seed -w apps/api",
+    "seed:prod": "npm run seed:prod -w apps/api",
+    "install:master:prod": "npm run install:master:prod -w apps/api",
     "import:site": "npm run build -w apps/api && node apps/api/dist/scripts/import-site.js",
     "test": "npm run test -w apps/api",
     "verify:clean": "node scripts/verify-clean.mjs",
     "purge:submissions": "npm run purge:submissions -w apps/api",
-    "test:backup": "bash scripts/test-backup-restore.sh"
+    "test:backup": "bash scripts/test-backup-restore.sh",
+    "smoke:prod": "node scripts/smoke-prod.mjs"
   }
 }

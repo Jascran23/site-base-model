@@ -1,5 +1,23 @@
 # Operação, backup e entrega
 
+## Comandos compilados para produção
+
+Depois de `npm run build`, use `npm run migrate:prod`, `npm run seed:prod` e `npm run install:master:prod`. Esses comandos executam os arquivos JavaScript em `apps/api/dist`; não dependem do `tsx`. O build também copia os arquivos `.sql` para `apps/api/dist/db/migrations`, que é o diretório lido pelo migrador compilado. Configure `.env` antes de executar os comandos.
+
+O servidor usa `PORT` se fornecido pela hospedagem e, caso contrário, `API_PORT`. `HOST` pode ser configurado; o padrão é `127.0.0.1` em produção e `0.0.0.0` fora dela. Configure `HOST=0.0.0.0` somente quando a plataforma precisar acessar diretamente o processo Node.
+
+Em produção, o startup cria `STORAGE_DIR` se necessário, testa a gravação e falha com mensagem clara se o usuário do Node não puder gravar. Configure o caminho absoluto em diretório persistente fora da pasta de releases, por exemplo `/home/usuario/cms-data/uploads`; o log avisa se ele estiver dentro do aplicativo.
+
+Para hospedagens sem terminal, `AUTO_MIGRATE=true` aplica migrations pendentes na inicialização e usa `GET_LOCK` para serializar instâncias. `BOOTSTRAP_MASTER=true` cria a conta indicada no `.env` somente quando ainda não existe master. Ambos começam desligados; desative `AUTO_MIGRATE` após as migrations e remova `BOOTSTRAP_MASTER`, `MASTER_NAME`, `MASTER_EMAIL` e `MASTER_PASSWORD` depois do primeiro início, conforme os avisos do log.
+
+## Instalação das dependências em produção
+
+Mantenha as dependências de desenvolvimento durante o build: Vite, TypeScript e as ferramentas de registry são necessárias para compilar. Em hospedagem Linux com o `package-lock.json` enviado, use `npm ci --include=dev` e depois `npm run build`, com `NODE_ENV=production` definido no ambiente da hospedagem. Se precisar instalar via npm em vez de usar o lockfile, `NODE_ENV=production npm install --include=dev && npm run build` também foi verificado.
+
+## Smoke test após o deploy
+
+Defina `SMOKE_LOGIN_EMAIL` e `SMOKE_LOGIN_PASSWORD` para uma conta de teste válida e execute `npm run smoke:prod -- --url https://dominio`. O comando requer HTTPS e verifica os endpoints públicos, caminhos privados, headers de segurança e cookie `sid` com `Secure`; ele não imprime as credenciais. Prefira uma conta própria de smoke test e não use uma senha no argumento do comando.
+
 ## Backup
 
 Em Linux, configure no ambiente do serviço `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` e, opcionalmente, `BACKUP_DIR`, `UPLOADS_DIR` e `BACKUP_RETENTION_DAYS` (padrão: 30 dias). Execute:

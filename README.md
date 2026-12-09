@@ -16,7 +16,7 @@ Projeto-base reutilizável: **uma instalação independente por cliente** (site,
 | 7 | Personalização de tema | ✅ implementada |
 | 8 | Site público dinâmico | ✅ SSR implementado; Lighthouse pulado por decisão do usuário |
 | 9 | SEO, formulários, configurações | ✅ implementada; typechecks, build e aceitação manual passaram |
-| 10 | Segurança, testes e operação | 🟨 implementação local concluída; workflow CI e ensaio no alvo aguardam execução |
+| 10 | Segurança, testes e operação | 🟨 preparação para hospedagem compartilhada implementada; CI e smoke test no domínio de destino pendentes |
 | Importação local de site | ✅ implementada; consulte `docs/IMPORTAR-SITE.md` |
 
 ## Estrutura
@@ -52,7 +52,7 @@ Etapa 8: o Express serve o site com SSR usando os mesmos componentes React e hid
 Veja `docs/INSTALACAO.md`. Resumo: `cp .env.example .env` → editar → `npm install` → `npm run setup` → `npm run dev:api` e `npm run dev:web`.
 
 ## Etapa 10 e operação
-Rode `npm run test`, `npm run build` e `npm run verify:clean`. Para expurgar mensagens conforme a retenção configurada pelo master, agende `npm run purge:submissions`. Backup/restore, cron, PM2, Nginx e checklist de go-live estão em [docs/OPERACAO.md](docs/OPERACAO.md). A restauração real em MySQL vazio deve ser ensaiada no ambiente de implantação antes de publicar.
+Rode `npm run test`, `npm run build` e `npm run verify:clean`. `npm test` compila o pacote compartilhado e registry antes dos testes, como no CI. Use `npm run preview:prod` com banco e uploads locais de teste para validar SSR/arquivos compilados com `NODE_ENV=production`. Para expurgar mensagens conforme a retenção configurada pelo master, agende `npm run purge:submissions`. O passo a passo de hospedagem Node compartilhada está em [docs/DEPLOY-HOSPEDAGEM.md](docs/DEPLOY-HOSPEDAGEM.md); backup/restore, cron, PM2, Nginx e checklist de go-live estão em [docs/OPERACAO.md](docs/OPERACAO.md). A restauração real em MySQL vazio e o smoke test no domínio devem ser ensaiados no ambiente de implantação antes de publicar.
 
 ## Privacidade e rastreamento
 

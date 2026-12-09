@@ -1,5 +1,7 @@
 import mysql from 'mysql2/promise';
+import type { RowDataPacket } from 'mysql2';
 import { env } from '../config/env.js';
+import { assertSqlModeSupported } from './sql-mode.js';
 
 export const pool = mysql.createPool({
   host: env.DB_HOST,
@@ -12,3 +14,8 @@ export const pool = mysql.createPool({
   charset: 'utf8mb4',
   multipleStatements: false, // proteção extra contra injeção
 });
+
+export async function verifyDatabaseSqlMode(): Promise<void> {
+  const [rows] = await pool.query<RowDataPacket[]>('SELECT @@sql_mode AS sql_mode');
+  assertSqlModeSupported(String(rows[0]?.sql_mode ?? ''), env.isProd);
+}

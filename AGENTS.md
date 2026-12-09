@@ -21,6 +21,7 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - `npm run typecheck -w apps/api` e `-w apps/web`
 - `npm run build`
 - `npm run test` e `npm run verify:clean`
+- `npm run preview:prod` compila e inicia o build real com `NODE_ENV=production`; use uma base e um `STORAGE_DIR` locais de teste.
 - `npm run purge:submissions` aplica a retenção configurada às mensagens dos formulários.
 - Importar conteúdo local: `npm run import:site -- --dir site-import/<nome> [--dry-run] [--publish]` (consulte `docs/IMPORTAR-SITE.md`).
 
@@ -55,6 +56,8 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 
 ## Estado atual
 Etapas 1 a 9 implementadas; Etapa 10 implementa hardening, suíte automatizada e operação. Antes do typecheck/build da API, gere o registry compilado com `npm run build:section-registry -w apps/api`; os comandos `dev:api`, `dev:web`, `seed` e `build` fazem isso automaticamente. Backup/restauração deve ser ensaiado em banco descartável antes do go-live; veja `docs/OPERACAO.md`.
+
+Para produção, use `migrate:prod`, `seed:prod` e `install:master:prod` após `npm run build`; esse build copia as migrations SQL para `apps/api/dist/db/migrations`. `AUTO_MIGRATE` e `BOOTSTRAP_MASTER` são opcionais e desligados por padrão. O servidor prioriza `PORT`, usa `API_PORT` como fallback e aceita `HOST`; em produção o padrão é `127.0.0.1`. `STORAGE_DIR` precisa ser persistente, absoluto e externo à pasta de release. Consulte `docs/DEPLOY-HOSPEDAGEM.md` e rode `npm run smoke:prod -- --url https://dominio` após configurar credenciais de smoke.
 
 ## Privacidade e rastreamento
 - O módulo `tracking` começa desligado e só o master pode ativá-lo (`modules.manage`, `masterOnly`). Nunca injete scripts de analytics/marketing no SSR; scripts oficiais só podem carregar após consentimento explícito por categoria. Não envie dados pessoais a rastreadores.

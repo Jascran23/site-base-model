@@ -8,7 +8,7 @@ import { clearConsentCookieOptions, consentCookieOptions, getTrackingSettings, r
 
 export const trackingAdminRouter = Router();
 export const publicTrackingRouter = Router();
-const consentLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 12, standardHeaders: true, legacyHeaders: false, message: { error: 'Muitas atualizações de preferências. Tente novamente mais tarde.' } });
+export const consentLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 12, standardHeaders: true, legacyHeaders: false, message: { error: 'Muitas atualizações de preferências. Tente novamente mais tarde.' } });
 const preferencesSchema = z.object({ analytics: z.boolean(), marketing: z.boolean() }).strict();
 
 trackingAdminRouter.get('/settings', requirePermission('modules.manage'), requireMaster, asyncHandler(async (_req, res) => {

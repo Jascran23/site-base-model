@@ -21,7 +21,7 @@ function makeSubmissionSchema(fields:z.infer<typeof formFieldsSchema>){
   for(const field of fields){let value=z.string().trim().max(field.maxLength,`O campo ${field.label} ultrapassou o limite.`);if(field.type==='email')value=value.email('Informe um e-mail válido.');if(field.type==='tel')value=value.max(40);shape[field.name]=field.required?value.min(1,`Preencha ${field.label}.`):value.optional().transform((entry)=>entry??'');}
   return z.object(shape).strict();
 }
-const submitLimiter=rateLimit({windowMs:15*60_000,limit:5,standardHeaders:true,legacyHeaders:false,message:{error:'Muitas tentativas. Aguarde alguns minutos e tente novamente.'}});
+export const submitLimiter=rateLimit({windowMs:15*60_000,limit:5,standardHeaders:true,legacyHeaders:false,message:{error:'Muitas tentativas. Aguarde alguns minutos e tente novamente.'}});
 
 publicFormsRouter.get('/:id',asyncHandler(async(req,res)=>{
   const id=idSchema.parse(req.params.id);const [rows]=await pool.query<RowDataPacket[]>('SELECT id,name,fields,success_message FROM form_definitions WHERE id=?',[id]);

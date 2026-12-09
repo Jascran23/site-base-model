@@ -1,15 +1,20 @@
 import express from 'express';
+import path from 'node:path';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { AuthContext } from '../src/middleware/auth.js';
 import { csrfProtection } from '../src/middleware/auth.js';
 import { errorHandler } from '../src/middleware/error.js';
-import { authRouter } from '../src/modules/auth/auth.routes.js';
-import { formsAdminRouter, publicFormsRouter } from '../src/modules/forms/forms.routes.js';
+import { assertSqlModeSupported } from '../src/db/sql-mode.js';
+import { resolveServerBinding } from '../src/config/server-binding.js';
+import { isPathInsideDirectory } from '../src/lib/storage-check.js';
+import { validateMasterBootstrapConfig } from '../src/scripts/master-bootstrap.js';
+import { authRouter, loginLimiter } from '../src/modules/auth/auth.routes.js';
+import { formsAdminRouter, publicFormsRouter, submitLimiter } from '../src/modules/forms/forms.routes.js';
 import { usersRouter } from '../src/modules/users/users.routes.js';
 import { mediaRouter } from '../src/modules/media/media.routes.js';
 import { pagesRouter } from '../src/modules/pages/pages.routes.js';
-import { trackingAdminRouter } from '../src/modules/tracking/tracking.routes.js';
+import { trackingAdminRouter, publicTrackingRouter, consentLimiter } from '../src/modules/tracking/tracking.routes.js';
 
 function createApp(auth?: AuthContext) {
   const app = express();
@@ -23,6 +28,7 @@ function createApp(auth?: AuthContext) {
   app.use('/api/media', mediaRouter);
   app.use('/api/pages', pagesRouter);
   app.use('/api/tracking', trackingAdminRouter);
+  app.use('/api/tracking', publicTrackingRouter);
   app.use(errorHandler);
   return app;
 }
@@ -31,6 +37,32 @@ const client: AuthContext = { sessionId: 'session-id', csrfToken: 'a'.repeat(64)
 const master: AuthContext = { ...client, user: { ...client.user, id: 1, role: 'master' }, permissions: new Set(['*']) };
 
 describe('API: autenticação, permissões e validação', () => {
+  it('recusa NO_BACKSLASH_ESCAPES em produção e só avisa fora dela', () => {
+    expect(() => assertSqlModeSupported('STRICT_TRANS_TABLES,NO_BACKSLASH_ESCAPES', true))
+      .toThrow(/NO_BACKSLASH_ESCAPES.*não é suportado/i);
+    expect(() => assertSqlModeSupported('STRICT_TRANS_TABLES', true)).not.toThrow();
+    expect(() => assertSqlModeSupported('NO_BACKSLASH_ESCAPES', false)).not.toThrow();
+  });
+
+  it('prioriza PORT e usa loopback por padrão em produção', () => {
+    expect(resolveServerBinding({ API_PORT: 3001, NODE_ENV: 'production' }))
+      .toEqual({ PORT: 3001, HOST: '127.0.0.1' });
+    expect(resolveServerBinding({ PORT: 8080, API_PORT: 3001, HOST: '0.0.0.0', NODE_ENV: 'production' }))
+      .toEqual({ PORT: 8080, HOST: '0.0.0.0' });
+    expect(resolveServerBinding({ API_PORT: 3001, NODE_ENV: 'development' }).HOST).toBe('0.0.0.0');
+  });
+
+  it('identifica STORAGE_DIR dentro ou fora da pasta do aplicativo', () => {
+    const appDir = path.resolve('test-app');
+    expect(isPathInsideDirectory(appDir, path.join(appDir, 'storage', 'uploads'))).toBe(true);
+    expect(isPathInsideDirectory(appDir, path.resolve('test-data', 'uploads'))).toBe(false);
+  });
+
+  it('permite remover as credenciais de bootstrap quando já existe master', () => {
+    expect(validateMasterBootstrapConfig(true, {})).toBeNull();
+    expect(() => validateMasterBootstrapConfig(false, {})).toThrow(/MASTER_EMAIL e MASTER_PASSWORD/);
+  });
+
   it('rejeita login com propriedades extras ou campos ausentes antes de consultar o banco', async () => {
     const app = createApp();
     expect((await request(app).post('/api/auth/login').send({ email: 'a@example.com' })).status).toBe(400);
@@ -89,5 +121,33 @@ describe('API: autenticação, permissões e validação', () => {
     const response = await request(createApp()).post('/api/public/forms/1/submit').send({ fields: { nome: 'Pessoa' }, consent: false, website: '' });
     expect(response.status).toBe(400);
     expect(response.body.fields).toBeInstanceOf(Array);
+  });
+
+  it('mantém os limites de login, formulário e consentimento com 429 ao exceder a cota', async () => {
+    // express-rate-limit v8 normaliza IPv4 mapeado em IPv6 para IPv4.
+    const clientIp = '127.0.0.1';
+    loginLimiter.resetKey(clientIp);
+    submitLimiter.resetKey(clientIp);
+    consentLimiter.resetKey(clientIp);
+
+    const app = createApp();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      expect((await request(app).post('/api/auth/login').send({ email: 'invalido' })).status).toBe(400);
+    }
+    expect((await request(app).post('/api/auth/login').send({ email: 'invalido' })).status).toBe(429);
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      expect((await request(app).post('/api/public/forms/invalido/submit').send({})).status).toBe(400);
+    }
+    expect((await request(app).post('/api/public/forms/invalido/submit').send({})).status).toBe(429);
+
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      expect((await request(app).post('/api/tracking/consent').send({ analytics: 1, marketing: false })).status).toBe(400);
+    }
+    expect((await request(app).post('/api/tracking/consent').send({ analytics: 1, marketing: false })).status).toBe(429);
+
+    loginLimiter.resetKey(clientIp);
+    submitLimiter.resetKey(clientIp);
+    consentLimiter.resetKey(clientIp);
   });
 });
