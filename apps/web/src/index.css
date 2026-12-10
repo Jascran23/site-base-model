@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --motion-duration: 620ms;
+  --motion-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal] {
+  transition: opacity var(--motion-duration) var(--motion-easing), transform var(--motion-duration) var(--motion-easing);
+}
+
+[data-reveal][data-reveal-state='hidden'] {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+[data-reveal='fade-up'][data-reveal-state='hidden'] { transform: translate3d(0, 18px, 0); }
+[data-reveal='fade'][data-reveal-state='hidden'] { transform: none; }
+[data-reveal='stagger'][data-reveal-state='hidden'] > [data-reveal-item] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+[data-reveal='stagger'] > [data-reveal-item] {
+  transition: opacity var(--motion-duration) var(--motion-easing), transform var(--motion-duration) var(--motion-easing);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal] > [data-reveal-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
+
 @layer base {
   body { @apply bg-ink-50 text-ink-900 antialiased; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
   :focus-visible { outline: 2px solid #2f6f6b; outline-offset: 2px; }

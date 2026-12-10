@@ -1,5 +1,6 @@
 import { defineSection, type SectionMediaProps, type SectionSlots, type SlotValues } from '../define-section.js';
 import { LegalIcon, fullBleed, legalIconNames, SectionKicker } from '../vasconcelos-ui.js';
+import { Reveal } from '../reveal.js';
 
 const slots = {
   eyebrow: { type: 'text', label: 'Chamada superior', default: 'Nosso compromisso', editableByClient: true, maxLength: 70 },
@@ -23,13 +24,13 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function DifferentialsFront({ eyebrow, title, subtitle, items }: Props) {
   return <section id="diferenciais" className={`${fullBleed} bg-[var(--color-primary)] py-16 text-[var(--color-background)] sm:py-20`}>
     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-2xl text-center"><SectionKicker light>{eyebrow}</SectionKicker><h2 className="mt-5 text-3xl leading-[1.12] tracking-[-0.025em] sm:text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>{title}</h2><p className="mt-5 text-sm leading-7 text-white/70 sm:leading-8">{subtitle}</p></div>
-      <div className="mt-11 grid gap-0 sm:mt-14 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+      <div className="mx-auto max-w-2xl text-center"><SectionKicker light>{eyebrow}</SectionKicker><Reveal as="h2" className="mt-5 text-3xl leading-[1.12] sm:text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>{title}</Reveal><Reveal as="p" variant="fade" className="mt-5 text-sm leading-7 text-white/70 sm:leading-8">{subtitle}</Reveal></div>
+      <Reveal variant="stagger" className="mt-11 grid gap-0 sm:mt-14 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
         {items.map((item, index) => <article key={item.id} className={`flex gap-4 border-white/15 py-5 ${index < items.length - 1 ? 'border-b lg:border-b-0 lg:border-r' : ''} sm:px-5 lg:flex-col lg:px-7 lg:py-3`}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--color-secondary)]/70 text-[var(--color-secondary)]"><LegalIcon name={item.icon} size={20} /></span>
           <div><h3 className="font-[var(--font-heading)] text-lg">{item.title}</h3><p className="mt-2 text-xs leading-6 text-white/65">{item.description}</p></div>
         </article>)}
-      </div>
+      </Reveal>
     </div>
   </section>;
 }

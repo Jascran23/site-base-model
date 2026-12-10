@@ -25,6 +25,11 @@
       "types": "./dist/sections/section-image.d.ts",
       "import": "./dist/sections/section-image.js",
       "default": "./dist/sections/section-image.js"
+    },
+    "./sections/reveal": {
+      "types": "./dist/sections/reveal.d.ts",
+      "import": "./dist/sections/reveal.js",
+      "default": "./dist/sections/reveal.js"
     }
   },
   "scripts": {

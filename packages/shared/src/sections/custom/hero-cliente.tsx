@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { FieldDescriptor, SectionInstance } from '../types.js';
+import { Reveal } from '../reveal.js';
 
 const safeHref = z.string().trim().max(255).refine(
   (value) => value === '' || value.startsWith('#') || (value.startsWith('/') && !value.startsWith('//')) || /^(https?:\/\/|mailto:|tel:)/i.test(value),
@@ -48,12 +49,12 @@ export function PublicSection({ section, mediaUrls = {} }: { section: SectionIns
     </div>
     <div className="mx-auto grid min-h-[inherit] w-full max-w-6xl items-center px-6 py-16 sm:grid-cols-2 sm:px-10 sm:py-20 lg:px-12">
       <div className="relative max-w-xl sm:py-8">
-        <h1 id={`hero-cliente-${section.id}`} className="text-4xl font-normal leading-[1.08] text-[var(--color-accent)] sm:text-5xl lg:text-[3.5rem]" style={{ fontFamily: 'var(--font-heading)' }}>
+        <Reveal as="h1" id={`hero-cliente-${section.id}`} className="text-4xl font-normal leading-[1.08] text-[var(--color-accent)] sm:text-5xl lg:text-[3.5rem]" style={{ fontFamily: 'var(--font-heading)' }}>
           {props.title}
-        </h1>
-        {props.subtitle && <p className="mt-5 max-w-md whitespace-pre-wrap text-base leading-relaxed sm:mt-6 sm:text-lg" style={{ fontFamily: 'var(--font-body)' }}>
+        </Reveal>
+        {props.subtitle && <Reveal as="p" variant="fade" className="mt-5 max-w-md whitespace-pre-wrap text-base leading-relaxed sm:mt-6 sm:text-lg" style={{ fontFamily: 'var(--font-body)' }}>
           {props.subtitle}
-        </p>}
+        </Reveal>}
         {props.buttonText && props.buttonLink && <a
           href={props.buttonLink}
           className="mt-8 inline-flex min-h-12 items-center justify-center px-7 py-3 text-sm font-semibold text-[var(--color-background)] shadow-sm transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)] sm:mt-10"

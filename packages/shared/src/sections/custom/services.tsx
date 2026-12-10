@@ -1,6 +1,7 @@
 import { BriefcaseBusiness, Heart, ShieldCheck, Sparkles, Star, type LucideIcon } from 'lucide-react';
 import { defineSection, type SectionMediaProps, type SectionSlots, type SlotValues } from '../define-section.js';
 import { SectionImage } from '../section-image.js';
+import { Reveal } from '../reveal.js';
 
 const iconNames = ['briefcase', 'heart', 'shield', 'sparkles', 'star'] as const;
 const serviceSlots = {
@@ -37,9 +38,9 @@ function ServicesFront({ eyebrow, title, subtitle, items, backgroundColor, media
   return <section className="px-6 py-12 md:px-12" style={{ backgroundColor, color: 'var(--color-text)' }}>
     <div className="mx-auto max-w-6xl">
       <p className="text-sm uppercase tracking-widest" style={{ color: 'var(--color-secondary)' }}>{eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-bold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-primary)' }}>{title}</h2>
-      <p className="mt-3 max-w-3xl">{subtitle}</p>
-      <div className="mt-6 grid gap-4 md:grid-cols-3">{items.map((item) => {
+      <Reveal as="h2" className="mt-2 text-3xl font-bold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-primary)' }}>{title}</Reveal>
+      <Reveal as="p" variant="fade" className="mt-3 max-w-3xl">{subtitle}</Reveal>
+      <Reveal variant="stagger" className="mt-6 grid gap-4 md:grid-cols-3">{items.map((item) => {
         const Icon = iconComponents[item.icon];
         const imageUrl = item.imageId ? mediaUrls?.[item.imageId] : undefined;
         return <article key={item.id} className="rounded-xl p-5" style={{ backgroundColor: 'var(--color-surface)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-sm)' }}>
@@ -47,7 +48,7 @@ function ServicesFront({ eyebrow, title, subtitle, items, backgroundColor, media
           <h3 className="mt-3 font-semibold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-primary)' }}>{item.title}</h3>
           <p className="mt-2">{item.description}</p>
         </article>;
-      })}</div>
+      })}</Reveal>
     </div>
   </section>;
 }

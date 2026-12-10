@@ -29,6 +29,8 @@ Seções custom ficam em `packages/shared/src/sections/custom/`. O registry dete
 
 Para imagens customizadas, use `SectionImage`. O componente resolve o ID para URL, usa `srcset` quando metadados estão disponíveis e carrega a imagem com lazy loading por padrão. O identificador deve terminar em `imageId` (por exemplo `imageId` ou `backgroundImageId`) para entrar no rastreamento de uso e na proteção contra exclusão.
 
+Use `Reveal` para revelar titulos, grupos de cards e itens de lista ao rolar a pagina. Importe de `../reveal.js` e escolha `variant="fade-up"`, `"fade"` ou `"stagger"`; em `stagger`, filhos diretos entram em sequencia. `RevealProvider` ativa o efeito somente na pagina publica. O SSR, o painel e usuarios com movimento reduzido mantem o conteudo visivel. Cada instancia aceita `threshold` e `rootMargin`. O helper serve para revelacoes curtas; nao implementa pinning nem animacao ligada ao progresso da rolagem.
+
 ## Template
 
 ```tsx

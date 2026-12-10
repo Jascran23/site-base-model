@@ -1,5 +1,6 @@
 import { defineSection, type SectionMediaProps, type SectionSlots, type SlotValues } from '../define-section.js';
 import { ArrowUpRight, LegalIcon, fullBleed, legalIconNames, SectionKicker } from '../vasconcelos-ui.js';
+import { Reveal } from '../reveal.js';
 
 const slots = {
   eyebrow: { type: 'text', label: 'Chamada superior', default: 'Áreas de atuação', editableByClient: true, maxLength: 70 },
@@ -27,14 +28,14 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function AreasFront({ eyebrow, title, subtitle, items, moreLabel }: Props) {
   return <section id="atuacao" className={`${fullBleed} bg-[var(--color-surface)] py-16 sm:py-20`}>
     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-2xl text-center"><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-5 text-3xl leading-[1.12] tracking-[-0.025em] text-[var(--color-primary)] sm:text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>{title}</h2><p className="mt-5 text-sm leading-7 text-[var(--color-text-muted)] sm:leading-8">{subtitle}</p></div>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-5">
+      <div className="mx-auto max-w-2xl text-center"><SectionKicker>{eyebrow}</SectionKicker><Reveal as="h2" className="mt-5 text-3xl leading-[1.12] tracking-[-0.025em] text-[var(--color-primary)] sm:text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>{title}</Reveal><Reveal as="p" variant="fade" className="mt-5 text-sm leading-7 text-[var(--color-text-muted)] sm:leading-8">{subtitle}</Reveal></div>
+      <Reveal variant="stagger" className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-5">
         {items.map((item) => <article key={item.id} className="group flex min-h-52 flex-col border border-[var(--color-secondary)]/20 bg-[var(--color-background)] p-5 shadow-sm transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none hover:border-[var(--color-secondary)]/60 hover:shadow-md sm:p-6">
           <div className="grid h-11 w-11 place-items-center rounded-full border border-[var(--color-secondary)]/45 text-[var(--color-secondary)]"><LegalIcon name={item.icon} size={21} /></div>
           <h3 className="mt-5 text-lg text-[var(--color-primary)]" style={{ fontFamily: 'var(--font-heading)' }}>{item.title}</h3><p className="mt-2 flex-1 text-xs leading-6 text-[var(--color-text-muted)]">{item.description}</p>
           <a href={item.href} className="mt-4 inline-flex min-h-10 w-fit items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-primary)] transition-colors group-hover:text-[var(--color-secondary)] motion-reduce:transition-none">{moreLabel}<ArrowUpRight size={13} /></a>
         </article>)}
-      </div>
+      </Reveal>
     </div>
   </section>;
 }

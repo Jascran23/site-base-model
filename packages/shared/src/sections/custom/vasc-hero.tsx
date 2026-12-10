@@ -1,6 +1,7 @@
 import { defineSection, type SectionMediaProps, type SectionSlots, type SlotValues } from '../define-section.js';
 import { SectionImage } from '../section-image.js';
 import { ArrowRight, ArrowUpRight, fullBleed } from '../vasconcelos-ui.js';
+import { Reveal } from '../reveal.js';
 
 const slots = {
   eyebrow: { type: 'text', label: 'Chamada superior', default: 'Advocacia · orientação jurídica', editableByClient: true, maxLength: 90 },
@@ -23,10 +24,10 @@ function HeroFront({ eyebrow, titleLead, titleAccent, subtitle, portraitImageId,
     <div className="relative z-10 mx-auto flex min-h-[42rem] max-w-7xl items-center px-5 py-14 sm:px-8 sm:py-16 lg:min-h-[44rem] lg:px-12">
       <div className="max-w-xl lg:max-w-[54%] lg:py-8">
         <p className="flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-secondary)]"><span className="h-px w-8 bg-[var(--color-secondary)]" />{eyebrow}</p>
-        <h1 className="mt-6 max-w-2xl font-normal text-[2.65rem] leading-[1.04] tracking-[-0.035em] sm:mt-7 sm:text-6xl lg:text-[4.4rem]" style={{ fontFamily: 'var(--font-heading)' }}>
+        <Reveal as="h1" className="mt-6 max-w-2xl font-normal text-[2.65rem] leading-[1.04] tracking-[-0.035em] sm:mt-7 sm:text-6xl lg:text-[4.4rem]" style={{ fontFamily: 'var(--font-heading)' }}>
           {titleLead}<br /><em className="mt-1 block font-normal text-[var(--color-secondary)]">{titleAccent}</em>
-        </h1>
-        <p className="mt-6 max-w-xl whitespace-pre-wrap text-sm leading-7 text-white/75 sm:mt-7 sm:text-base sm:leading-8">{subtitle}</p>
+        </Reveal>
+        <Reveal as="p" variant="fade" className="mt-6 max-w-xl whitespace-pre-wrap text-sm leading-7 text-white/75 sm:mt-7 sm:text-base sm:leading-8">{subtitle}</Reveal>
         <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
           <a href={primaryButton.url} className="inline-flex min-h-12 items-center gap-3 bg-[var(--color-secondary)] px-5 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-primary)] transition-colors hover:brightness-110 motion-reduce:transition-none sm:px-6" style={{ borderRadius: 'var(--button-radius)' }}>{primaryButton.label}<ArrowRight size={15} /></a>
           <a href={secondaryButton.url} className="inline-flex min-h-12 items-center gap-2 border border-white/30 px-4 text-xs font-semibold uppercase tracking-[0.1em] text-white/90 transition-colors hover:border-[var(--color-secondary)] hover:text-[var(--color-secondary)] motion-reduce:transition-none" style={{ borderRadius: 'var(--button-radius)' }}><span className="grid h-7 w-7 place-items-center rounded-full border border-[var(--color-secondary)]"><ArrowUpRight size={13} /></span>{secondaryButton.label}</a>

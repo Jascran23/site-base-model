@@ -1,5 +1,6 @@
 import { defineSection, type SectionMediaProps, type SectionSlots, type SlotValues } from '../define-section.js';
 import { ChevronDown, fullBleed, SectionKicker } from '../vasconcelos-ui.js';
+import { Reveal } from '../reveal.js';
 
 const slots = {
   eyebrow: { type: 'text', label: 'Chamada superior', default: 'Dúvidas frequentes', editableByClient: true, maxLength: 70 },
@@ -23,13 +24,13 @@ type Props = SlotValues<typeof slots> & SectionMediaProps;
 function FaqFront({ eyebrow, title, items, closing, button }: Props) {
   return <section id="faq" className={`${fullBleed} bg-[var(--color-background)] py-16 sm:py-20`}>
     <div className="mx-auto grid max-w-7xl gap-9 px-5 sm:px-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-16 lg:px-12">
-      <div><SectionKicker>{eyebrow}</SectionKicker><h2 className="mt-4 font-[var(--font-heading)] text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl">{title}</h2><p className="mt-5 text-sm leading-7 text-[var(--color-text-muted)]">{closing}</p><a href={button.url} className="mt-6 inline-flex items-center gap-2 border-b border-[var(--color-secondary)] pb-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-primary)]">{button.label}<ChevronDown className="-rotate-90" size={14} /></a></div>
-      <div className="divide-y divide-[var(--color-primary)]/10 border-y border-[var(--color-primary)]/10">
+      <div><SectionKicker>{eyebrow}</SectionKicker><Reveal as="h2" className="mt-4 font-[var(--font-heading)] text-3xl leading-tight text-[var(--color-primary)] sm:text-4xl">{title}</Reveal><Reveal as="p" variant="fade" className="mt-5 text-sm leading-7 text-[var(--color-text-muted)]">{closing}</Reveal><a href={button.url} className="mt-6 inline-flex items-center gap-2 border-b border-[var(--color-secondary)] pb-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-primary)]">{button.label}<ChevronDown className="-rotate-90" size={14} /></a></div>
+      <Reveal variant="stagger" className="divide-y divide-[var(--color-primary)]/10 border-y border-[var(--color-primary)]/10">
         {items.map((item, index) => <details key={item.id} open={index === 0} className="group py-1">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-4 font-[var(--font-heading)] text-base text-[var(--color-primary)] marker:hidden sm:py-5 sm:text-lg">{item.question}<span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[var(--color-secondary)]/50 text-[var(--color-secondary)] motion-reduce:transition-none transition group-open:rotate-180"><ChevronDown size={16} /></span></summary>
           <p className="max-w-2xl pb-5 pr-12 text-xs leading-6 text-[var(--color-text-muted)]">{item.answer}</p>
         </details>)}
-      </div>
+      </Reveal>
     </div>
   </section>;
 }

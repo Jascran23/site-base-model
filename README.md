@@ -50,6 +50,8 @@ Etapa 8: o Express serve o site com SSR usando os mesmos componentes React e hid
 
 Em produção, `npm run build` gera `apps/web/dist/index.html`, os assets e o bundle SSR. O servidor Node (`npm start`, arquivo de entrada `server.js`) usa esses artefatos; não é um site estático para apontar diretamente o Apache para `public_html`.
 
+Nas secoes publicas da advocacia, `Reveal` revela titulos, cards e listas durante a rolagem. O painel nao ativa o efeito e a preferencia por movimento reduzido e respeitada. Veja [docs/CRIAR-SECAO.md](docs/CRIAR-SECAO.md).
+
 ## Rodar em desenvolvimento
 Veja `docs/INSTALACAO.md`. Resumo: `cp .env.example .env` → editar → `npm install` → `npm run setup` → `npm run dev:api` e `npm run dev:web`.
 

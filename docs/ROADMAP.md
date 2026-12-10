@@ -266,3 +266,8 @@ O comando raiz `npm start` agora usa o `server.js` raiz, que carrega `apps/api/d
 ## Correção do acesso master e importação pelo painel (2026-12-10)
 
 O perfil master agora recebe as permissões do catálogo do código, mesmo que a instalação ainda não tenha executado o seed; clientes continuam recebendo somente permissões atribuídas. Isso evita o painel master mostrar apenas Dashboard quando `BOOTSTRAP_MASTER` criou o usuário, mas o seed de permissões ficou pendente. A tela **Importar projeto** é exclusiva ao master e baixa um pacote JSON editável do exemplo Vasconcelos (manifesto + assets Base64); o usuário pode validá-lo em dry-run antes de importar. A importação reaproveita o serviço transacional do CLI, registra auditoria e mantém as páginas como rascunho por padrão. Endpoints `/api/site-import/template`, `/preview` e `POST /` exigem `site.import` (master-only), sessão e CSRF para escrita. Testes de controle de acesso e traversal do pacote foram adicionados.
+
+
+## Animacao de entrada nas secoes publicas (2026-12-10)
+
+O helper `Reveal` usa `IntersectionObserver` com variantes `fade-up`, `fade` e `stagger`, disparo unico, `threshold` e `rootMargin` configuraveis. Foi aplicado a titulos, cards e listas nas secoes custom de advocacia. O HTML SSR e a primeira renderizacao hidratada mantem o conteudo visivel; o painel nao ativa o provider; `prefers-reduced-motion` desliga deslocamento e transicao. Duracao e easing usam `--motion-duration` e `--motion-easing`. Testes SSR verificam conteudo visivel antes da hidratacao e ausencia do efeito fora do provider.
