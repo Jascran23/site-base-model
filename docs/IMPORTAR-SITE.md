@@ -1,14 +1,30 @@
 # Importar um site pronto
 
-O comando importa páginas e imagens pelo backend local, sem rota HTTP. Ele usa o primeiro usuário master ativo, os schemas e componentes do registry, o processamento de mídia da API e as tabelas de versões/usos de mídia.
+Um master pode importar pelo painel (`/admin/importar`) ou usar o CLI local. A tela permite baixar o modelo Vasconcelos como um JSON portátil com manifesto e imagens em Base64, editar esse arquivo fora do CMS, validar sem gravar e depois importar. O backend reutiliza os schemas do registry, o processamento de mídia, as tabelas de versões/usos e a auditoria. A rota do painel exige sessão master, CSRF nas gravações e a permissão `site.import` (`masterOnly`).
+
+O pacote portátil segue este formato:
+
+```json
+{
+  "format": "cms-site-package",
+  "version": 1,
+  "manifest": { "pages": [] },
+  "assets": [
+    { "path": "banner.png", "dataBase64": "iVBORw0KGgo..." }
+  ]
+}
+```
+
+As referências no manifesto continuam como `asset:banner.png`; `assets[].path` não pode conter caminhos absolutos, `..`, barras invertidas ou nomes de arquivo inválidos. O arquivo enviado tem limite de 20 MB, e cada imagem continua sujeita a `MAX_UPLOAD_MB`, magic bytes e reprocessamento. O dry-run mostra as páginas, slugs, seções e imagens que serão criados/atualizados sem alterar dados.
 
 ## Preparação
 
-1. Coloque o conteúdo em uma pasta `site-import/<nome>/`.
-2. Confira que o `.env` aponta para o banco e que o master já foi criado.
-3. Rode `npm run migrate` para aplicar a coluna SHA-256 da mídia.
-4. Rode `npm run import:site -- --dir site-import/<nome> --dry-run` para validar sem gravar.
-5. Importe com `npm run import:site -- --dir site-import/<nome>`. Para publicar páginas marcadas com `publish: true`, acrescente `--publish`.
+1. Para importar pelo painel, entre como master e abra **Importar projeto**.
+2. Baixe `vasconcelos-advocacia-modelo.json`, edite o `manifest` e, se necessário, substitua os dados dos assets mantendo os nomes referenciados.
+3. Envie o JSON e clique **Validar modelo**. Corrija os erros apontados antes de continuar.
+4. Clique **Importar páginas** para gravar. Por padrão, o conteúdo entra como rascunho. Marque a opção de publicação antes de validar se deseja publicar as páginas que têm `publish: true`.
+
+Para usar o CLI, coloque `manifest.json` e `assets/` em `site-import/<nome>/`, confira o `.env` e o banco e execute `npm run import:site -- --dir site-import/<nome> --dry-run`. Depois, rode o mesmo comando sem `--dry-run`; use `--publish` para permitir publicar páginas que também estejam marcadas com `publish: true` no manifesto.
 
 Sem `--publish`, o importador só grava rascunhos. Com a flag, uma página só é publicada quando seu `publish` também for `true` (padrão). `isHome` só define página inicial quando a publicação está autorizada.
 
@@ -70,4 +86,4 @@ Os arquivos passam pela checagem de magic bytes, limite configurado em `MAX_UPLO
 
 O slug torna a operação idempotente: uma execução seguinte cria uma nova versão de rascunho para a página existente, em vez de duplicá-la. Assets existentes permanecem na biblioteca. A auditoria registra o resultado como ação do master.
 
-`site-import/` não está ignorada pelo Git e pode ser versionada por cada instalação. O repositório não possui atualmente um script `verify:clean`; portanto, não foi necessário alterar essa verificação.
+`site-import/` não está ignorada pelo Git e pode ser versionada por cada instalação. O script `verify:clean` permite essa pasta, pois ela é conteúdo intencional do projeto, e continua validando a ausência de segredos e uploads indevidos.

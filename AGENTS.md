@@ -44,7 +44,7 @@ Projeto-base de site institucional com CMS próprio. **Uma instalação independ
 - Respostas de erro em português, sem vazar detalhes internos em produção.
 - Evite dependências externas em runtime (CDNs, fontes remotas).
 - Seções custom ficam em `packages/shared/src/sections/custom/`. Prefira `defineSection()` para gerar `propsSchema`, `defaultProps`, `fields` e `PublicSection` a partir de `slots`; exporte também `type`, `label`, `schemaVersion` e `clientCanHide`. Consulte `docs/CRIAR-SECAO.md`. O registry descobre os módulos com `import.meta.glob`; não use `fs` para enumerar ou ler a pasta.
-- Conteúdo de sites para importação local pode ficar versionado em `site-import/<nome>/`; assets de imagem são referenciados como `asset:arquivo` nos slots de imagem. O CLI valida com o registry e grava via serviços de mídia e páginas.
+- Conteúdo de sites para importação local pode ficar versionado em `site-import/<nome>/`; assets de imagem são referenciados como `asset:arquivo` nos slots de imagem. O CLI local e a tela master **Importar projeto** validam com o registry e gravam via os serviços compartilhados de mídia e páginas. A rota da tela exige sessão master e CSRF nas gravações.
 - Listas descrevem `itemSchema`, `min`, `max`, `clientCanAdd`, `clientCanRemove` e `clientCanReorder`. Cada seção e item tem ID estável; IDs antigos são normalizados na leitura.
 - Clientes não alteram a estrutura das seções. `items.manage` controla mudanças estruturais das listas, sempre respeitando as flags da lista. `editableByClient` é validado no back-end.
 

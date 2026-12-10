@@ -10,6 +10,7 @@ import { asyncHandler, HttpError } from '../../lib/errors.js';
 import { audit } from '../../lib/audit.js';
 import { COOKIE_NAME, hashToken, requireAuth } from '../../middleware/auth.js';
 import { hashPassword, passwordSchema } from '../../lib/password.js';
+import { permissionKeysForProfile } from '../../lib/permissions.js';
 
 export const authRouter = Router();
 
@@ -95,13 +96,11 @@ authRouter.post('/password', requireAuth, asyncHandler(async (req, res) => {
 async function profile(userId: number) {
   const [users] = await pool.query<RowDataPacket[]>('SELECT id, name, email, role FROM users WHERE id = ?', [userId]);
   const user = users[0];
-  let permissions: string[];
-  if (user.role === 'master') {
-    const [all] = await pool.query<RowDataPacket[]>('SELECT `key` FROM permissions');
-    permissions = all.map((p) => p.key as string);
-  } else {
+  let assigned: string[] = [];
+  if (user.role !== 'master') {
     const [p] = await pool.query<RowDataPacket[]>('SELECT permission_key FROM user_permissions WHERE user_id = ?', [userId]);
-    permissions = p.map((x) => x.permission_key as string);
+    assigned = p.map((x) => x.permission_key as string);
   }
+  const permissions = permissionKeysForProfile(user.role, assigned);
   return { user: { id: user.id, name: user.name, email: user.email, role: user.role }, permissions };
 }

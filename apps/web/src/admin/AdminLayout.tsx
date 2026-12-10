@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { NavLink, Navigate, Outlet } from 'react-router';
-import { FileText, Image, LayoutDashboard, LogOut, Menu, Palette, Search, Settings, Shapes, Users, MessagesSquare, X, type LucideIcon } from 'lucide-react';
+import { Download, FileText, Image, LayoutDashboard, LogOut, Menu, Palette, Search, Settings, Shapes, Users, MessagesSquare, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 
-interface NavItem { to: string; label: string; icon: LucideIcon; perms?: string[]; end?: boolean }
+interface NavItem { to: string; label: string; icon: LucideIcon; perms?: string[]; masterOnly?: boolean; end?: boolean }
 
 // Cada item só aparece se o usuário tiver ao menos uma das permissões (o back-end valida de qualquer forma).
 const NAV: NavItem[] = [
@@ -16,6 +16,7 @@ const NAV: NavItem[] = [
   { to: '/admin/formularios', label: 'Formulários', icon: MessagesSquare, perms: ['forms.view', 'forms.manage'] },
   { to: '/admin/configuracoes', label: 'Configurações', icon: Settings, perms: ['settings.business', 'settings.technical'] },
   { to: '/admin/seo', label: 'SEO', icon: Search, perms: ['seo.edit'] },
+  { to: '/admin/importar', label: 'Importar projeto', icon: Download, masterOnly: true },
 ];
 
 export function AdminLayout() {
@@ -25,7 +26,7 @@ export function AdminLayout() {
   if (loading) return <p className="p-8 text-ink-500">Carregando…</p>;
   if (!user) return <Navigate to="/admin/login" replace />;
 
-  const items = NAV.filter((i) => !i.perms || i.perms.some(can));
+  const items = NAV.filter((i) => (!i.masterOnly || user.role === 'master') && (!i.perms || i.perms.some(can)));
 
   const sidebar = (
     <nav className="flex h-full flex-col bg-ink-900 text-ink-100" aria-label="Menu principal">

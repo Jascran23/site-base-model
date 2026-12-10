@@ -17,6 +17,7 @@ import { publicRouter } from './modules/public/public.routes.js';
 import { formsAdminRouter, publicFormsRouter } from './modules/forms/forms.routes.js';
 import { settingsRouter } from './modules/settings/settings.routes.js';
 import { trackingAdminRouter, publicTrackingRouter } from './modules/tracking/tracking.routes.js';
+import { siteImportRouter } from './modules/site-import/site-import.routes.js';
 import { getTrackingSettings } from './modules/tracking/tracking.service.js';
 import { startPrivacyRetentionJob } from './lib/privacy-retention.js';
 import { seoRouter, sendRobots, sendSitemap } from './modules/seo/seo.routes.js';
@@ -78,6 +79,7 @@ export async function createApp() {
   app.use('/api/forms', formsAdminRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/tracking', trackingAdminRouter);
+  app.use('/api/site-import', siteImportRouter);
   app.use('/api/seo', seoRouter);
 
   // Arquivos publicados: nomes UUID gerados pelo servidor, sem listagem nem execução.

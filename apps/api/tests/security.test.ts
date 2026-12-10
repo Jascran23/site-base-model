@@ -7,6 +7,7 @@ import { csrfProtection } from '../src/middleware/auth.js';
 import { errorHandler } from '../src/middleware/error.js';
 import { assertSqlModeSupported } from '../src/db/sql-mode.js';
 import { resolveServerBinding } from '../src/config/server-binding.js';
+import { permissionKeysForProfile } from '../src/lib/permissions.js';
 import { isPathInsideDirectory } from '../src/lib/storage-check.js';
 import { validateMasterBootstrapConfig } from '../src/scripts/master-bootstrap.js';
 import { authRouter, loginLimiter } from '../src/modules/auth/auth.routes.js';
@@ -15,6 +16,7 @@ import { usersRouter } from '../src/modules/users/users.routes.js';
 import { mediaRouter } from '../src/modules/media/media.routes.js';
 import { pagesRouter } from '../src/modules/pages/pages.routes.js';
 import { trackingAdminRouter, publicTrackingRouter, consentLimiter } from '../src/modules/tracking/tracking.routes.js';
+import { siteImportRouter } from '../src/modules/site-import/site-import.routes.js';
 
 function createApp(auth?: AuthContext) {
   const app = express();
@@ -29,6 +31,7 @@ function createApp(auth?: AuthContext) {
   app.use('/api/pages', pagesRouter);
   app.use('/api/tracking', trackingAdminRouter);
   app.use('/api/tracking', publicTrackingRouter);
+  app.use('/api/site-import', siteImportRouter);
   app.use(errorHandler);
   return app;
 }
@@ -50,6 +53,38 @@ describe('API: autenticação, permissões e validação', () => {
     expect(resolveServerBinding({ PORT: 8080, API_PORT: 3001, HOST: '0.0.0.0', NODE_ENV: 'production' }))
       .toEqual({ PORT: 8080, HOST: '0.0.0.0' });
     expect(resolveServerBinding({ API_PORT: 3001, NODE_ENV: 'development' }).HOST).toBe('0.0.0.0');
+  });
+
+  it('mostra o catálogo completo ao master mesmo antes do seed de permissões', () => {
+    const masterPermissions = permissionKeysForProfile('master', []);
+    expect(masterPermissions).toContain('pages.view');
+    expect(masterPermissions).toContain('media.view');
+    expect(masterPermissions).toContain('users.manage');
+    expect(masterPermissions).toContain('modules.manage');
+    expect(permissionKeysForProfile('client_admin', [])).toEqual([]);
+    expect(permissionKeysForProfile('client_admin', ['pages.view'])).toEqual(['pages.view']);
+  });
+
+  it('limita o download do modelo de importação ao master', async () => {
+    expect((await request(createApp()).get('/api/site-import/template')).status).toBe(401);
+    expect((await request(createApp(client)).get('/api/site-import/template')).status).toBe(403);
+    const response = await request(createApp(master)).get('/api/site-import/template');
+    expect(response.status).toBe(200);
+    expect(response.body.format).toBe('cms-site-package');
+    expect(response.body.manifest.pages).toHaveLength(1);
+    expect(response.body.assets.length).toBeGreaterThan(0);
+  });
+
+  it('rejeita asset com caminho de traversal no pacote enviado pelo painel', async () => {
+    const file = Buffer.from(JSON.stringify({
+      format: 'cms-site-package', version: 1, manifest: { pages: [] },
+      assets: [{ path: '../outside.jpg', dataBase64: 'YWJj' }],
+    }));
+    const response = await request(createApp(master)).post('/api/site-import/preview')
+      .set('X-CSRF-Token', master.csrfToken)
+      .field('publish', 'false')
+      .attach('package', file, { filename: 'site.json', contentType: 'application/json' });
+    expect(response.status).toBe(400);
   });
 
   it('identifica STORAGE_DIR dentro ou fora da pasta do aplicativo', () => {

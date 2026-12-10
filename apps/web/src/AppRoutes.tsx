@@ -15,6 +15,7 @@ import { Appearance } from './admin/pages/Appearance';
 import { Settings } from './admin/pages/Settings';
 import { Seo } from './admin/pages/Seo';
 import { Forms } from './admin/pages/Forms';
+import { ProjectImport } from './admin/pages/ProjectImport';
 import { PublicNotFound, PublicPage, type PublicPageData } from './public/PublicPage';
 import { LegalPolicyPage } from './public/LegalPolicyPage';
 
@@ -53,6 +54,7 @@ export function AppRoutes({initialPublicRender=null}:{initialPublicRender?:Initi
       <Route path="preview/:token" element={<PagePreview/>}/><Route path="imagens" element={<Media/>}/><Route path="aparencia" element={<Appearance/>}/>
       <Route path="modelos" element={<Templates/>}/><Route path="usuarios" element={<Users/>}/><Route path="formularios" element={<Forms/>}/>
       <Route path="configuracoes" element={<Settings/>}/><Route path="seo" element={<Seo/>}/>
+      <Route path="importar" element={<ProjectImport/>}/>
     </Route>
     <Route path="/:slug" element={<PublicRoute initial={initialPublicRender}/>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>

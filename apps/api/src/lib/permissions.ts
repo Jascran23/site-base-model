@@ -24,8 +24,13 @@ export const PERMISSIONS: PermissionDef[] = [
   { key: 'forms.manage', label: 'Gerenciar formulários e mensagens', group: 'Sistema', masterOnly: true },
   { key: 'settings.technical', label: 'Parâmetros técnicos', group: 'Sistema', masterOnly: true },
   { key: 'modules.manage', label: 'Ativar e configurar módulos', group: 'Sistema', masterOnly: true },
+  { key: 'site.import', label: 'Importar projetos de site', group: 'Sistema', masterOnly: true },
   { key: 'audit.view', label: 'Ver histórico de alterações', group: 'Sistema', masterOnly: true },
 ];
 
 export const GRANTABLE_KEYS = PERMISSIONS.filter((p) => !p.masterOnly).map((p) => p.key);
 export const MASTER_ONLY_KEYS = PERMISSIONS.filter((p) => p.masterOnly).map((p) => p.key);
+
+export function permissionKeysForProfile(role: 'master' | 'client_admin', assigned: readonly string[]): string[] {
+  return role === 'master' ? PERMISSIONS.map(({ key }) => key) : [...assigned];
+}
