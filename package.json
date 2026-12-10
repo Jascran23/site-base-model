@@ -20,6 +20,6 @@
     "purge:submissions": "npm run purge:submissions -w apps/api",
     "test:backup": "bash scripts/test-backup-restore.sh",
     "smoke:prod": "node scripts/smoke-prod.mjs",
-    "start": "node apps/api/dist/server.js"
+    "start": "node server.js"
   }
 }

@@ -62,13 +62,13 @@ Se não houver terminal no servidor, a alternativa opcional é definir `AUTO_MIG
 
 ## 6. Configure o processo Node
 
-Configure a raiz da aplicação como a pasta do projeto e use o comando de início:
+Configure a raiz da aplicação como a pasta do projeto, onde ficam `package.json`, `server.js`, `apps/` e `package-lock.json`. Depois de instalar e compilar, use `npm start`. O arquivo raiz `server.js` carrega `apps/api/dist/server.js`, que inicia a API e o SSR.
 
-```sh
-npm run start -w apps/api
-```
+Na Hostinger/hPanel, selecione uma aplicação Node.js, configure o arquivo de inicialização como `server.js` e mantenha a raiz da aplicação na pasta do projeto. Se o painel aceitar um comando npm, use `npm start`. O painel deve manter o processo ativo e encaminhar o domínio HTTPS para a porta `PORT` que ele fornecer. Para aplicações Node com backend, a Hostinger mantém o build fora de `public_html` e cria o `.htaccess` de roteamento nessa pasta; não substitua esse arquivo gerado pelo painel. Consulte [a estrutura de arquivos de aplicações Node da Hostinger](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/).
 
-O comando executa `apps/api/dist/server.js`. Configure o painel para manter o processo ativo e reiniciá-lo após falhas ou reinicializações do servidor. A hospedagem ou o proxy deve encaminhar o domínio HTTPS para a porta `PORT` atribuída. Se a hospedagem não fornecer um proxy local e exigir escuta pública, defina `HOST=0.0.0.0` e restrinja o acesso pela configuração de rede do provedor.
+O build gera o template em `apps/web/dist/index.html`; ele não copia um `index.html` para a raiz do repositório nem para `public_html`. Isso é intencional: o Express usa esse template para renderizar o site e também serve os assets compilados. A regra `RewriteRule . /index.html [L]` do trecho enviado é fallback de SPA estática: reescreve caminhos inexistentes para um `index.html` público. Ela não inicia o processo Node, não encaminha requisições para `server.js` e pode impedir o SSR de decidir qual página publicada responder. Não configure `apps/web/dist` como raiz pública do Apache nem substitua a regra de encaminhamento da Hostinger por esse fallback. Hospedagem que oferece somente Apache estático não executa este CMS, pois não inicia o SSR nem a API Node.
+
+O comando alternativo `npm run start -w apps/api` executa diretamente `apps/api/dist/server.js`. Se a hospedagem não fornecer proxy local e exigir escuta pública, defina `HOST=0.0.0.0` e restrinja o acesso pela configuração de rede do provedor.
 
 ## Teste local em modo production
 
