@@ -3,7 +3,7 @@ import { themeToCssVars, type FormField, type PageDraft, type PageSummary, type 
 import { SectionRenderer, type PublicMediaMeta } from './sections';
 import { CookiePreferencesLink, TrackingConsent } from './TrackingConsent';
 import { DEFAULT_THEME } from '@cms/shared';
-import { RevealProvider } from '@cms/shared/sections/reveal';
+import { RevealProvider } from '@cms/shared/section-registry';
 
 export interface PublicPageData {
   site: { theme: ThemeTokens; logoUrl: string | null; faviconUrl: string | null; business: Record<string, unknown>; privacy: Record<string, unknown>; tracking: { enabled: boolean; googleAnalyticsId: string; metaPixelId: string }; social: Record<string, unknown>; layout: Record<string, unknown>; navigation: { title: string; slug: string; isHome: boolean }[]; forms: { id: number; name: string; fields: FormField[]; successMessage: string }[] };

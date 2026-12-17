@@ -271,3 +271,5 @@ O perfil master agora recebe as permissões do catálogo do código, mesmo que a
 ## Animacao de entrada nas secoes publicas (2026-12-10)
 
 O helper `Reveal` usa `IntersectionObserver` com variantes `fade-up`, `fade` e `stagger`, disparo unico, `threshold` e `rootMargin` configuraveis. Foi aplicado a titulos, cards e listas nas secoes custom de advocacia. O HTML SSR e a primeira renderizacao hidratada mantem o conteudo visivel; o painel nao ativa o provider; `prefers-reduced-motion` desliga deslocamento e transicao. Duracao e easing usam `--motion-duration` e `--motion-easing`. Testes SSR verificam conteudo visivel antes da hidratacao e ausencia do efeito fora do provider.
+
+Correcao: o provider publico agora e exportado pelo mesmo bundle do registry que contem as secoes custom. Isso garante que o provider e os componentes `Reveal` compartilhem uma unica instancia de contexto tanto no HMR do Vite quanto no bundle SSR.

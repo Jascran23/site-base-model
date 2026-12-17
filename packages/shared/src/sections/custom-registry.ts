@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { sectionRegistry as builtInRegistry } from './index.js';
 import type { FieldDescriptor, SectionDefinition, SectionInstance } from './types.js';
+export { RevealProvider } from './reveal.js';
 
 type CustomModule = {
   type: string; label: string; schemaVersion: number; propsSchema: z.ZodTypeAny;
