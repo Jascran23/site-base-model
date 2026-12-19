@@ -52,6 +52,8 @@ Em produção, `npm run build` gera `apps/web/dist/index.html`, os assets e o bu
 
 Nas secoes publicas da advocacia, `Reveal` revela titulos, cards e listas durante a rolagem. O painel nao ativa o efeito e a preferencia por movimento reduzido e respeitada. Veja [docs/CRIAR-SECAO.md](docs/CRIAR-SECAO.md).
 
+A hero da advocacia aceita duas imagens da biblioteca como fundo integral do banner: horizontal (1900 × 750) em telas médias e grandes e vertical (750 × 1900) no mobile. O texto fica sobre a área limpa preparada na arte; não há faixa sólida separada nem gradiente sobre as imagens.
+
 ## Rodar em desenvolvimento
 Veja `docs/INSTALACAO.md`. Resumo: `cp .env.example .env` → editar → `npm install` → `npm run setup` → `npm run dev:api` e `npm run dev:web`.
 

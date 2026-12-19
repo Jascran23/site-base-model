@@ -75,6 +75,10 @@ function normalizeLegacyContent(value: unknown) {
       });
       section.schemaVersion = 2;
     }
+    if (type === 'vasc-hero' && Number(section.schemaVersion ?? 1) < 2) {
+      props.portraitMobileImageId = null;
+      section.schemaVersion = 2;
+    }
     const definition = sectionRegistry[type];
     for (const field of definition?.fields ?? []) if (field.type === 'list' && Array.isArray(props[field.name])) {
       props[field.name] = (props[field.name] as unknown[]).map((item, itemIndex) => {
