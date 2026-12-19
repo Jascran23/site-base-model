@@ -42,7 +42,7 @@
     "@types/node": "^20.16.10",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
-    "tsx": "^4.19.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.2",
     "vite": "^6.4.6",
     "vitest": "^4.1.12"
