@@ -13,14 +13,14 @@ restore_db="cms_restore_test_$(date +%s)_$$"
 defaults="$work/mysql.cnf"
 created=0
 cleanup() {
-  if (( created )); then mysql --defaults-extra-file="$defaults" -e "DROP DATABASE IF EXISTS `$restore_db`" >/dev/null; fi
+  if (( created )); then mysql --defaults-extra-file="$defaults" -e "DROP DATABASE IF EXISTS $restore_db" >/dev/null; fi
   rm -rf "$work"
 }
 trap cleanup EXIT
 umask 077
 printf '[client]\nhost=%s\nport=%s\nuser=%s\npassword=%s\n' "$DB_HOST" "$DB_PORT" "$DB_USER" "$DB_PASSWORD" > "$defaults"
 chmod 600 "$defaults"
-mysql --defaults-extra-file="$defaults" -e "CREATE DATABASE `$restore_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql --defaults-extra-file="$defaults" -e "CREATE DATABASE $restore_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 created=1
 mkdir -p "$work/uploads" "$work/backups"
 printf 'backup-restore-probe\n' > "$work/expected-probe.txt"

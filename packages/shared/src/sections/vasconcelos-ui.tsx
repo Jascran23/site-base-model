@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   ArrowRight, ArrowUpRight, Building2, BriefcaseBusiness, ChevronDown, ClipboardCheck,
-  Clock3, Instagram, Landmark, Mail, MapPin, Menu, MessageCircle, Phone, Scale, SearchCheck,
+  Clock3, Landmark, Mail, MapPin, Menu, MessageCircle, Phone, Scale, SearchCheck,
   ShieldCheck, Target, UsersRound, X, type LucideIcon,
 } from 'lucide-react';
 import type { SectionFormData } from './types.js';
@@ -20,6 +20,14 @@ export function LegalIcon({ name, size = 22, className = '' }: { name: LegalIcon
 }
 
 export const fullBleed = 'section-full-bleed';
+
+export function Instagram({ size = 16 }: { size?: number }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+  </svg>;
+}
 
 export function SectionKicker({ children, light = false }: { children: string; light?: boolean }) {
   return <p className={`flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.24em] ${light ? 'text-[var(--color-secondary)]' : 'text-[var(--color-secondary)]'}`}>
@@ -63,4 +71,4 @@ export function LegalContactForm({ form, consentText, submitLabel, sendingLabel,
   </form>;
 }
 
-export { ArrowRight, ArrowUpRight, ChevronDown, Clock3, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, X };
+export { ArrowRight, ArrowUpRight, ChevronDown, Clock3, Mail, MapPin, Menu, MessageCircle, Phone, X };

@@ -275,3 +275,5 @@ O helper `Reveal` usa `IntersectionObserver` com variantes `fade-up`, `fade` e `
 Correcao: o provider publico agora e exportado pelo mesmo bundle do registry que contem as secoes custom. Isso garante que o provider e os componentes `Reveal` compartilhem uma unica instancia de contexto tanto no HMR do Vite quanto no bundle SSR.
 
 A hero da advocacia usa as duas imagens como fundo integral do banner: horizontal (1900 × 750) em telas médias e grandes e vertical (750 × 1900) no mobile. O texto se sobrepõe à área limpa da arte, sem faixa sólida separada ou gradiente. Conteúdo anterior é normalizado para a nova versão sem perder a imagem horizontal.
+
+Correção do CI do Dependabot: o teste de restauração cria/remove o banco com identificador gerado sem crases interpretadas pelo Bash; os grupos automáticos do Dependabot ficam restritos a updates minor/patch para isolar migrações major; o ícone do Instagram da seção de rodapé é SVG local e não depende de export de terceiro.
