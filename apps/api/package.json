@@ -21,18 +21,18 @@
   },
   "dependencies": {
     "@cms/shared": "*",
-    "argon2": "^0.41.1",
+    "argon2": "^0.45.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "express-rate-limit": "^8.7.5",
-    "file-type": "^22.3.0",
+    "express-rate-limit": "^8.7.6",
+    "file-type": "^22.4.0",
     "helmet": "^8.0.0",
     "multer": "^2.5.0",
-    "mysql2": "^3.26.1",
+    "mysql2": "^3.27.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
